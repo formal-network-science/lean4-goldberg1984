@@ -1,7 +1,7 @@
 # The results the paper cites
 
 Each result that the paper takes from another work is stated here and proved. A source has a directory
-`Goldberg1984/External/<Source>/`, whose `README.md` gives the statement, how the paper uses it, the argument and
+`Goldberg1984/External/<Source>/`, whose README gives the statement, how the paper uses it, the argument and
 its differences from the source. The declarations are in the namespace `External.<Source>`.
 
 | Source | Result | The paper |
@@ -13,9 +13,9 @@ its differences from the source. The declarations are in the namespace `External
 | [`Megiddo1979`](Megiddo1979/README.md) | the simulation of a program whose numbers depend on a parameter | Section 5, reference [3] |
 
 The statements on minimum cuts are in the terms of the paper: its networks, and a cut given by the set `S`. The
-sources find maximum flows, and what leads from one to the other is in `Dinitz1970`. What is proved for Megiddo is the
+sources find maximum flows, and what leads from one to the other is in [`Dinitz1970`](Dinitz1970). What is proved for Megiddo is the
 algorithm in the proof of his theorem, without its two optimization problems.
 
-These modules import Mathlib, [`Goldberg1984/Basic/`](../Basic/README.md), the machine (`Goldberg1984/Machine/`), and the
-networks and cuts of the paper (`Goldberg1984/Defs.lean` and `Goldberg1984/Networks.lean`), but no result of the
+These modules import Mathlib, [`Goldberg1984/Basic/`](../Basic/README.md), the machine ([`Goldberg1984/Machine/`](../Machine)), and the
+networks and cuts of the paper ([`Goldberg1984/Defs.lean`](../Defs.lean) and [`Goldberg1984/Networks.lean`](../Networks.lean)), but no result of the
 paper's sections.

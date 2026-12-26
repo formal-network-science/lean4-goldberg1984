@@ -49,7 +49,7 @@ The formalization differs from the source in these points:
   paper's networks are nonnegative only for `g` large enough.
 - Step 5 of the source, which finds the unknown value from the last linear function, depends on the
   optimization problem. The paper replaces it by the remark that only one value in the last interval is
-  plausible (`maximum_eq_of_interval`).
+  plausible ([`maximum_eq_of_interval`](../../Section5.lean#L421)).
 
 | Module | Contents |
 | --- | --- |

@@ -72,10 +72,10 @@ trees form together.
 | Step | Lean |
 | --- | --- |
 | a forest as a virtual tree, with one binary tree for each solid path | `Represents`, `Rep` |
-| rotations keep the symmetric order | `rotProg`, `Splay/Rotate.lean` |
-| the access lemma | its steps in `Splay/Access.lean`, and `splayProg_within` in `Splay/Programs.lean` for a splaying |
-| `expose(v)`: one solid path from `v` to the root | `exposeProg`, `LinkCut/Expose.lean` |
-| the operations `root`, `cost`, `mincost`, `update`, `link`, `cut` | `LinkCut/Operations.lean`, `LinkCut/Changes.lean` |
+| rotations keep the symmetric order | `rotProg`, [`Splay/Rotate.lean`](Splay/Rotate.lean) |
+| the access lemma | its steps in [`Splay/Access.lean`](Splay/Access.lean), and `splayProg_within` in [`Splay/Programs.lean`](Splay/Programs.lean) for a splaying |
+| `expose(v)`: one solid path from `v` to the root | `exposeProg`, [`LinkCut/Expose.lean`](LinkCut/Expose.lean) |
+| the operations `root`, `cost`, `mincost`, `update`, `link`, `cut` | [`LinkCut/Operations.lean`](LinkCut/Operations.lean), [`LinkCut/Changes.lean`](LinkCut/Changes.lean) |
 
 The trees differ from those of the second article in these points:
 
