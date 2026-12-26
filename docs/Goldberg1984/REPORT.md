@@ -49,7 +49,7 @@ others are in the number of iterations (E5) and in a bound used for it (E9), and
 
 | Result | Where the paper uses it | Source | Theorem in `External/` | Argument |
 | --- | --- | --- | --- | --- |
-| The max-flow min-cut theorem | Section 1, p. 1, "we assume familiarity with"; it is why a minimum cut can be found by flows | Ford and Fulkerson (1956), <https://doi.org/10.4153/CJM-1956-045-5>; the paper refers to the book of Lawler [2] | [`External.MaxFlowMinCut.isMinimumCut_iff_flow`](../../Goldberg1984/External/MaxFlowMinCut.lean#L250) | a flow of maximum value, which exists by compactness as in the source, and the cut of the nodes that the source reaches in its residual network, which is that of the labelled nodes in a second article of Ford and Fulkerson (1957), <https://doi.org/10.4153/cjm-1957-024-0> |
+| The max-flow min-cut theorem | Section 1, p. 1, "we assume familiarity with"; it is why a minimum cut can be found by flows | Ford and Fulkerson (1956), <https://doi.org/10.4153/CJM-1956-045-5>; the paper refers to the book of Lawler [2] | [`External.MaxFlowMinCut.isMinimumCut_iff_flow`](../../Goldberg1984/External/MaxFlowMinCut.lean#L38) | from the theorem of CSLib Frontier for real capacities: a flow of maximum value, which exists by the duality of linear programs, in the place of the source's compactness, and the cut of the nodes that the source reaches in its residual network, which is that of the labelled nodes in a second article of Ford and Fulkerson (1957), <https://doi.org/10.4153/cjm-1957-024-0> |
 | A minimum cut in time `O(v³)`, with a maximal `S` and only additions and comparisons | Section 4, p. 5; Sections 5 and 6, pp. 6–9 | Karzanov (1974) [1] | [`External.Karzanov1974.exists_minimumCut_program`](../../Goldberg1984/External/Karzanov1974/MinimumCut.lean#L21) | the source's, by preflows; the article gives no proofs, and they are supplied. The article finds a maximum flow; the minimum cut and its maximal `S` come from a search at the end (E12) |
 | A minimum cut in time `O(v e log v)` | Section 4, pp. 5–6 | Sleator's dissertation (1980) [6], read in the article of Sleator and Tarjan (1983), <https://doi.org/10.1016/0022-0000(83)90006-5> | [`External.SleatorTarjan1983.exists_minimumCut_program`](../../Goldberg1984/External/SleatorTarjan1983/MinimumCut.lean#L39) | the source's blocking flow; its correctness, which the article does not discuss, is supplied. The dynamic trees are the splay trees of Sleator and Tarjan (1985), <https://doi.org/10.1145/3828.3835> |
 | The reduction of a maximum flow to one blocking flow for each distance | not cited: both algorithms above rest on it | Dinitz (1970) | [`External.Dinitz1970.exists_minimumCut_program`](../../Goldberg1984/External/Dinitz1970/MinimumCut.lean#L429) | the source's phases, with one blocking flow for each distance as in Karzanov's article; that the distance increases is proved as in Dinitz's account of 2006, <https://doi.org/10.1007/11685654_10> |
@@ -350,7 +350,7 @@ The cited results follow their sources, with the differences that the README of 
 | `sec1:directed.density` | [`directed_density`](../../Goldberg1984/Section1.lean#L98) | none |
 | `sec1:directed` | [`directed_isMaximum`](../../Goldberg1984/Section1.lean#L112) | none |
 | `sec1:directed.simple` | [`undirected_simple_fails`](../../Goldberg1984/Section1.lean#L154) | none |
-| `cited:max-flow-min-cut` | [`External.MaxFlowMinCut.isMinimumCut_iff_flow`](../../Goldberg1984/External/MaxFlowMinCut.lean#L250) | none |
+| `cited:max-flow-min-cut` | [`External.MaxFlowMinCut.isMinimumCut_iff_flow`](../../Goldberg1984/External/MaxFlowMinCut.lean#L38) | none |
 | `sec2:degree` | [`weightedDegree_one_le`](../../Goldberg1984/Section2.lean#L14) | none |
 | `sec2:nonnegative` | [`network_isProper`](../../Goldberg1984/Section2.lean#L22) | none |
 | `sec2:guess` | [`algorithm_guess_nonneg`](../../Goldberg1984/Section3.lean#L121) | none |
@@ -539,10 +539,10 @@ No other algorithm for the maximum density itself from the years 1983 to 1985 wa
 No formalization of the paper's algorithm was found, nor of another exact algorithm for the maximum density, of Karzanov's
 algorithm or of Megiddo's method. Of the results that the paper uses:
 
-- [CSLib Frontier](https://github.com/cslib-community/cslib-frontier) (Lean 4) has the max-flow min-cut theorem, the phases
-  of Dinitz's algorithm without a running time, a minimum cut by the relabel-to-front method in time `O(|V|³)` on a word
-  RAM for integral capacities, the amortized analysis of splay trees, and, for a problem on markets, an iteration on a
-  ratio with a bound on its number of maximum flows.
+- [CSLib Frontier](https://github.com/cslib-community/cslib-frontier) (Lean 4) has the max-flow min-cut theorem, which is
+  used here (Section 2), the phases of Dinitz's algorithm without a running time, a minimum cut by the relabel-to-front
+  method in time `O(|V|³)` on a word RAM for integral capacities, the amortized analysis of splay trees, and, for a
+  problem on markets, an iteration on a ratio with a bound on its number of maximum flows.
 - [atlas-lean](https://github.com/facebookresearch/atlas-lean) (Lean 4) has the lemma on the phases of Dinitz's algorithm,
   the algorithm of Edmonds and Karp with a minimum cut for integral capacities, the amortized analysis of splay trees, and
   link-cut trees, as a specification and as a program with pointers, whose amortized time it states without a proof.

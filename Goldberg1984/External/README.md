@@ -16,6 +16,10 @@ The statements on minimum cuts are in the terms of the paper: its networks, and 
 sources find maximum flows, and what leads from one to the other is in [`Dinitz1970`](Dinitz1970). What is proved for Megiddo is the
 algorithm in the proof of his theorem, without its two optimization problems.
 
-These modules import Mathlib, [`Goldberg1984/Basic/`](../Basic/README.md), the machine ([`Goldberg1984/Machine/`](../Machine)), and the
+The max-flow min-cut theorem is derived from that of
+[CSLib Frontier](https://github.com/cslib-community/cslib-frontier), which treats a matrix of real capacities on the
+ordered pairs of nodes.
+
+These modules import Mathlib, CSLib Frontier, [`Goldberg1984/Basic/`](../Basic/README.md), the machine ([`Goldberg1984/Machine/`](../Machine)), and the
 networks and cuts of the paper ([`Goldberg1984/Defs.lean`](../Defs.lean) and [`Goldberg1984/Networks.lean`](../Networks.lean)), but no result of the
 paper's sections.

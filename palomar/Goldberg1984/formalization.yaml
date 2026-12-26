@@ -104,10 +104,10 @@ sources:
     id: "doi:10.4153/CJM-1957-024-0"
     type: "article"
     location: "Canadian Journal of Mathematics 9, 210-218 (1957)"
-    relationship: "adapts"
+    relationship: "background"
     note: >-
-      The max-flow min-cut theorem for finite networks with real capacities, by augmenting paths from a
-      maximum flow, which exists by compactness.
+      The max-flow min-cut theorem for finite networks with real capacities, derived from the theorem of
+      CSLib Frontier, whose cut is that of the labelled nodes of the article.
 
 related_formalizations:
   - id: "https://github.com/formal-network-science/lean4-nagamochi1992"
@@ -116,11 +116,11 @@ related_formalizations:
       Lean 4 (December 2026), by the same author. The machine and the logic of its programs are adapted
       from it.
   - id: "https://github.com/cslib-community/cslib-frontier"
-    relationship: "independent"
+    relationship: "builds-on"
     note: >-
-      Lean 4. The max-flow min-cut theorem, the phases of Dinitz's algorithm without a running time, a
-      minimum cut by the relabel-to-front method in time O(|V|^3) on a word RAM for integral capacities,
-      and the amortized analysis of splay trees. Not used.
+      Lean 4. Its max-flow min-cut theorem is used here. It also has the phases of Dinitz's algorithm
+      without a running time, a minimum cut by the relabel-to-front method in time O(|V|^3) on a word RAM
+      for integral capacities, and the amortized analysis of splay trees; these are not used.
   - id: "https://github.com/facebookresearch/atlas-lean"
     relationship: "independent"
     note: >-
@@ -379,6 +379,6 @@ alignment:
       note: "the same with Karzanov's algorithm, in time O(n^6)"
 
 acknowledgements: >-
-  Mathlib (simple graphs, multigraphs, finite sums, real numbers). lean4-nagamochi1992, for the machine
-  and the logic of its programs. The libraries of the collection, NetworkScience and
-  NetSciDenseSubgraphs.
+  Mathlib (simple graphs, multigraphs, finite sums, real numbers). CSLib Frontier, for the max-flow
+  min-cut theorem. lean4-nagamochi1992, for the machine and the logic of its programs. The libraries of
+  the collection, NetworkScience and NetSciDenseSubgraphs.

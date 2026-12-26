@@ -5,18 +5,40 @@ public meta import Lean.DocString
 -- One `import all` line per module of the libraries, so that proofs are visible to the dependency
 -- traversal (the module system hides them from a plain `import`): every module of `Goldberg1984/`
 -- (`External/` and the paper's library), the paper's Solution in `palomar/`, and the modules of the
--- libraries this repository requires, but no Challenge, which holds a copy of the paper's
--- definitions under the library's names. Generate the lines of this repository with
+-- libraries this repository requires (of CSLib Frontier, those that the max-flow min-cut theorem
+-- needs), but no Challenge, which holds a copy of the paper's definitions under the library's names.
+-- Generate the lines of this repository with
 --   { find Goldberg1984 -name '*.lean'; cd palomar && find . -name Solution.lean; } |
 --     sed 's#^\./##; s/\.lean$//; s#/#.#g; s/^/import all /' | sort
+import all CslibFrontier.Algorithms.Lean.MaxFlow.RealFlow
+import all CslibFrontier.Foundations.Combinatorics.WeightedCut
+import all CslibFrontier.Foundations.Combinatorics.WeightedCut.MinCutBetween
+import all CslibFrontier.Foundations.Combinatorics.WeightedCut.RealCut
+import all CslibFrontier.Foundations.LinearAlgebra.Matrix.Farkas
+import all CslibFrontier.Foundations.LinearAlgebra.Matrix.FourierMotzkin
+import all CslibFrontier.Foundations.LinearAlgebra.Matrix.LinearProgramming
+import all CslibFrontier.Init
 import all NetworkScience
+import all NetworkScience.ForMathlib.Algebra.BigOperators.DyadSum
 import all NetworkScience.ForMathlib.Algebra.BigOperators.FinPairs
 import all NetworkScience.ForMathlib.Algebra.BigOperators.Sym2
+import all NetworkScience.ForMathlib.Analysis.GeneralizedIterativeScaling
 import all NetworkScience.ForMathlib.Combinatorics.ClassCount
 import all NetworkScience.ForMathlib.Combinatorics.Pairing
+import all NetworkScience.ForMathlib.Combinatorics.SimpleGraph.SupEdge
+import all NetworkScience.ForMathlib.Combinatorics.SimpleGraph.Switching
+import all NetworkScience.ForMathlib.Data.Multiset.MapEq
+import all NetworkScience.ForMathlib.Data.Nat.DigitsUnique
+import all NetworkScience.ForMathlib.LinearAlgebra.Matrix.Irreducible
+import all NetworkScience.ForMathlib.LinearAlgebra.Matrix.Spectrum
 import all NetworkScience.ForMathlib.MeasureTheory.Integral.Dirichlet
+import all NetworkScience.ForMathlib.Order.EventuallyConst
+import all NetworkScience.ForMathlib.Probability.Binomial
+import all NetworkScience.ForMathlib.Probability.ChiSquared
+import all NetworkScience.ForMathlib.Probability.FiniteExponentialFamily
 import all NetworkScience.ForMathlib.Probability.Poisson
 import all NetworkScience.ForMathlib.Probability.PoissonSplitting
+import all NetworkScience.ForMathlib.Probability.SetBernoulli
 import all NetworkScience.Multigraph.Basic
 import all NetworkScience.Multigraph.Blocks
 import all NetworkScience.Multigraph.Configuration
@@ -288,10 +310,10 @@ meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.so
 
 /-- Whether `m` is a module of the libraries: under the root `Goldberg1984` (`External/`, the
 paper's library and the Solution), but not the Challenge, or of a library that this repository
-requires beyond Mathlib. -/
+requires beyond Mathlib and CSLib. -/
 meta def isLibraryModule (m : Name) : Bool :=
   m != `Goldberg1984.Challenge &&
-    [`Goldberg1984, `NetworkScience, `NetSciDenseSubgraphs].any (·.isPrefixOf m)
+    [`Goldberg1984, `NetworkScience, `NetSciDenseSubgraphs, `CslibFrontier].any (·.isPrefixOf m)
 
 /-- The constants declared in the library. -/
 meta def libraryConstants (env : Environment) : NameSet := Id.run do

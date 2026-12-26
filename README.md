@@ -86,6 +86,7 @@ where the paper has a gap, or gives no argument, one is added (Section 7).
 | Library | Provides |
 | --- | --- |
 | Mathlib | simple graphs and their subgraphs, multigraphs, finite sums, the real numbers |
+| [CSLib Frontier](https://github.com/cslib-community/cslib-frontier) (`cslib-frontier`) | the max-flow min-cut theorem for real capacities |
 | [lean4-netsci](https://github.com/formal-network-science/lean4-netsci) (`NetworkScience`), [lean4-netsci-dense-subgraphs](https://github.com/formal-network-science/lean4-netsci-dense-subgraphs) (`NetSciDenseSubgraphs`) | the libraries of the collection and of the hub, which every paper of the hub requires |
 
 The machine and the logic of its programs are adapted from

@@ -13,13 +13,19 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "NetworkScience"
 git = "https://github.com/formal-network-science/lean4-netsci"
-rev = "ac8322235ac11cc6cc045a5c32536273ccbc33b8"
+rev = "78578cc6543a9511477437727cc330846bf55712"
 
 # The hub of this paper: Dense subgraphs.
 [[require]]
 name = "NetSciDenseSubgraphs"
 git = "https://github.com/formal-network-science/lean4-netsci-dense-subgraphs"
-rev = "a53b83454fb5b69cb4bb0162762f4395d949bd1e"
+rev = "f72efa12e46649d8efe554a9243beb935b3cd637"
+
+# The max-flow min-cut theorem over the real numbers, used in proofs only.
+[[require]]
+name = "cslib-frontier"
+git = "https://github.com/cslib-community/cslib-frontier"
+rev = "2a214a6b5c78e50ffe3a27f1f8cf0b8bada34a16"
 
 [[require]]
 name = "mathlib"
