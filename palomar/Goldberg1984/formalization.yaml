@@ -1,0 +1,384 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Goldberg 1984: finding a maximum density subgraph"
+  description: >-
+    A Lean 4 formalization of A. V. Goldberg, "Finding a Maximum Density Subgraph" (Technical Report
+    UCB/CSD 84/171, University of California, Berkeley, 1984).
+
+
+    The density of a graph is its number m of edges over its number n of vertices. The paper finds a
+    subgraph of maximum density D by a binary search. For a guess g, a minimum cut in a network with n +
+    2 nodes and 2n + 2m arcs tells whether g is at most D or at least D, and O(log n) guesses are
+    enough, since two densities differ by at least 1/(n(n-1)). Proved: the relation between the minimum
+    cuts and D, the correctness of the algorithm with its number of iterations, its running time from
+    that of any algorithm for minimum cuts, and the bounds O(n^3 log n) and O(n(n+m) log n log(n+m)).
+    The same is proved for weights on the edges, rational or real, with the times O(l n^3), l the length
+    of the input, and O(n^6), and for two densities with weights on the vertices.
+
+
+    The running times are theorems about programs of a random-access machine with unit costs, which the
+    formalization defines. The results from the literature that the proofs use are proved too: the
+    max-flow min-cut theorem, the algorithms of Karzanov and of Sleator and Tarjan for minimum cuts, and
+    Megiddo's search with a parameter. In the paper's versions with weights a capacity, a bound, the
+    first interval of the search and its precision are wrong as printed, and the corrected statements
+    are proved.
+  authors:
+    - "The-Anh Vu-Le"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "The-Anh Vu-Le"
+
+classification:
+  arxiv: ["cs.DS", "math.CO"]
+  msc2020: ["05C85", "05C42", "05C21", "68R10", "68W40", "90C32"]
+
+sources:
+  - title: "Finding a Maximum Density Subgraph"
+    authors:
+      - "A. V. Goldberg"
+    id: "https://www2.eecs.berkeley.edu/Pubs/TechRpts/1984/Archive/CSD-84-171.pdf"
+    type: "report"
+    location: "Technical Report UCB/CSD 84/171, Computer Science Division, University of California, Berkeley (1984)"
+    relationship: "formalizes"
+    author_endorsement: "not-contacted"
+  - title: "Determining the maximal flow in a network by the method of preflows"
+    authors:
+      - "A. V. Karzanov"
+    id: "https://www.mathnet.ru/eng/dan38209"
+    type: "article"
+    location: "Soviet Mathematics Doklady 15, 434-437 (1974)"
+    relationship: "adapts"
+    note: >-
+      A minimum cut in O(v^3) steps, by the article's preflows, read in the Russian original. The
+      article states its lemmas without proofs, and they are supplied. The search for a maximal source
+      side, which the paper asks for, is added.
+  - title: "Algorithm for solution of a problem of maximum flow in networks with power estimation"
+    authors:
+      - "E. A. Dinic"
+    id: "https://www.mathnet.ru/eng/dan35675"
+    type: "article"
+    location: "Soviet Mathematics Doklady 11, 1277-1280 (1970)"
+    relationship: "adapts"
+    note: >-
+      The reduction of a maximum flow to blocking flows, one for each distance from the source to the
+      sink, on which the algorithms of Karzanov and of Sleator and Tarjan rest. The paper does not cite
+      it.
+  - title: "A data structure for dynamic trees"
+    authors:
+      - "Daniel D. Sleator"
+      - "Robert Endre Tarjan"
+    id: "doi:10.1016/0022-0000(83)90006-5"
+    type: "article"
+    location: "Journal of Computer and System Sciences 26 (3), 362-391 (1983)"
+    relationship: "adapts"
+    note: >-
+      A blocking flow by the operations on dynamic trees, and a minimum cut in O(v e log v) steps when v
+      = O(e). The paper cites Sleator's dissertation, which was not consulted. The amortized times of
+      the operations are proved for splay trees.
+  - title: "Self-adjusting binary search trees"
+    authors:
+      - "Daniel D. Sleator"
+      - "Robert Endre Tarjan"
+    id: "doi:10.1145/3828.3835"
+    type: "article"
+    location: "Journal of the ACM 32 (3), 652-686 (1985)"
+    relationship: "adapts"
+    note: >-
+      The splay trees and the dynamic trees made of them, with their amortized times.
+  - title: "Combinatorial optimization with rational objective functions"
+    authors:
+      - "Nimrod Megiddo"
+    id: "doi:10.1287/moor.4.4.414"
+    type: "article"
+    location: "Mathematics of Operations Research 4 (4), 414-424 (1979)"
+    relationship: "adapts"
+    note: >-
+      The algorithm of the main theorem, for a program that uses only additions and comparisons and for
+      a parameter that a test locates, in the place of the article's problems of optimization.
+  - title: "A simple algorithm for finding maximal network flows and an application to the Hitchcock problem"
+    authors:
+      - "L. R. Ford"
+      - "D. R. Fulkerson"
+    id: "doi:10.4153/CJM-1957-024-0"
+    type: "article"
+    location: "Canadian Journal of Mathematics 9, 210-218 (1957)"
+    relationship: "adapts"
+    note: >-
+      The max-flow min-cut theorem for finite networks with real capacities, by augmenting paths from a
+      maximum flow, which exists by compactness.
+
+related_formalizations:
+  - id: "https://github.com/formal-network-science/lean4-nagamochi1992"
+    relationship: "builds-on"
+    note: >-
+      Lean 4 (December 2026), by the same author. The machine and the logic of its programs are adapted
+      from it.
+  - id: "https://github.com/cslib-community/cslib-frontier"
+    relationship: "independent"
+    note: >-
+      Lean 4. The max-flow min-cut theorem, the phases of Dinitz's algorithm without a running time, a
+      minimum cut by the relabel-to-front method in time O(|V|^3) on a word RAM for integral capacities,
+      and the amortized analysis of splay trees. Not used.
+  - id: "https://github.com/facebookresearch/atlas-lean"
+    relationship: "independent"
+    note: >-
+      Lean 4. The lemma on the phases of Dinitz's algorithm, the algorithm of Edmonds and Karp with a
+      minimum cut for integral capacities, the amortized analysis of splay trees, and link-cut trees
+      whose amortized time is stated without a proof. Not used.
+  - id: "https://isa-afp.org/entries/EdmondsKarp_Maxflow.html"
+    relationship: "independent"
+    note: >-
+      Isabelle/HOL (2016), by P. Lammich and S. R. Sefidgar: the algorithm of Edmonds and Karp with its
+      complexity. Their entries Flow_Networks and Prpu_Maxflow have the max-flow min-cut theorem and
+      push-relabel algorithms. Not used.
+
+status:
+  scope: >-
+    Every mathematical claim that the paper makes itself is stated and proved: the average degree and
+    the directed graphs of Section 1, the network and Theorem 1, the values of the density, Theorem 2
+    and the algorithm, Theorem 3 and the running times of Section 4, the rational and real weights and
+    the multigraphs of Section 5, and the two densities with weights on the vertices of Section 6. The
+    running times are proved for programs of a random-access machine with unit costs. Four claims on
+    weighted graphs, false as printed, are proved in corrected form, as is the number of iterations,
+    which the printed number bounds, and the printed bound of Theorem 3 under a condition on the time of
+    a minimum cut that the paper leaves out; the bound of its proof needs none. The results from the
+    literature that the proofs use are proved, with no assumption. Not formalized, since no proof uses
+    them: the number of minimum cuts of an earlier algorithm, quoted for comparison, and the references
+    for context.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-opus-5-6"]
+      framework: "Claude Code 2.1.358, in the VS Code extension"
+      tool_setup: >-
+        The formalize-math-paper skill, version 4.8.3 (https://github.com/vltanh/formalize-math-paper):
+        a main session that wrote the inventory, the definitions, the statements, some of the proofs and
+        the documents, and sub-agents (17 in all, at most 12 at once): provers for the paper's sections,
+        the programs, the algorithms for minimum cuts and the dynamic trees, independent reviewers of
+        the statements, of the proofs and programs, of the findings and of the account of the
+        literature, and a search of the literature.
+      cost:
+        wall_time: "1.3 h elapsed; 3.9 h of sub-agent work"
+        spend_usd: "not tracked"
+        hardware: "local machine"
+      prompting_notes: >-
+        The maintainer asked for the formalization of the paper with the formalize-math-paper skill. Its
+        rules and the conventions of the collection settled the other choices.
+  spend_usd: "not tracked"
+  notes: >-
+    The maintainer chose the paper; Claude Code, with Claude Opus 5.6, wrote the formalization and the
+    documents, with independent agent reviews of the statements, the proofs, the programs, the findings
+    and the literature. No person has reviewed the proofs. See docs/Goldberg1984/CREDITS.md in the
+    repository at the submitted commit.
+
+fidelity:
+  divergences: >-
+    Readings. Graphs are finite simple graphs, and a subgraph need not be induced. The algorithm is an
+    inductive definition of its executions, which leaves open the minimum cut that is found, as the
+    paper does. A bound O(f) says that one program and one constant work for every input, on a
+    random-access machine that adds or subtracts one from a natural number, makes the four operations
+    and comparisons on real numbers, and addresses arrays, each at unit cost, whatever the size of the
+    numbers. The logarithm is the integer part of the binary logarithm. The bound O(v e log v) of
+    Sleator and Tarjan is stated as O(v (v + e) log v). The length of the input is any number that is at
+    least n and the total length of the numerators and denominators. The other readings are in
+    docs/Goldberg1984/REPORT.md, Section 6.
+
+
+    Statements. The associated undirected graph of a directed graph has the weight 2 on the edge of two
+    opposite arcs (E1). The algorithm returns a maximum density subgraph for a graph with an edge (E4).
+    Theorem 3 is proved with the bound of its proof, O(M(n + 2, 2n + 2m) log n), and with the printed
+    bound for functions M that grow by a constant factor at most from (v, e) to (v + 2, 2e) (E6). The
+    time O(p M) for real weights has p and M at the sizes of the network (E6). The number of iterations
+    is the exact one (E5). In the networks of weighted graphs the arcs from the source have the total
+    weight W as their capacity, in the place of the number of edges, which gives negative capacities
+    (E8). W is bounded by the product of the denominators and of the successors of the numerators, in
+    the place of the nonzero numerators (E9). With weights on the vertices the search starts with an
+    interval that contains D, since [0, W] need not (E14). For the ratio of the weights the weights of
+    the vertices are positive (E15), and the search stops at the precision 1/(B(B-1)), B their sum, in
+    the place of 1/(n(n-1)) (E16).
+
+
+    Proofs. They follow the paper's arguments, except at steps where the argument has a gap or an error,
+    and these steps are repaired. In Theorem 1 the capacity of the cut of a subgraph that is not induced
+    is at most the printed value, which is then strictly less than the capacity of the empty cut, since
+    the printed equality fails (E2). That the last set of vertices is not empty is proved from the
+    presence of an edge or of a positive weight (E4), and the programs start with one vertex in the
+    place of the empty set. In Section 5 the arcs from the source have the capacity W (E8), the bound of
+    W has the factors 1 + p in the place of p (E9), and for real weights the first interval goes from
+    the density of one vertex to a number greater than D, in the place of the whole line, where
+    capacities are negative (E13). In Section 6 the first interval contains D (E14), and the precision
+    for the ratio of the weights is the one of E16. Where the paper gives no argument, or calls the
+    claim clear, the argument is the formalization's: the reading of the capacities as a lower bound for
+    the time of a minimum cut (E7), the remark to Theorem 1 (E11), and the general density of which
+    those of Section 6 are cases.
+
+
+    Cited results. The algorithms of Karzanov and of Sleator and Tarjan are the sources', with the
+    proofs that the sources leave out. The report, Section 2, names the argument of each.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Claude Opus 5.6 sub-agent: the statements of the library and of the Challenge, and then the proofs and programs of the paper's results, against the scan of the paper"
+    - "Claude Opus 5.6 sub-agent: the statements and proofs of the cited results, against their sources"
+    - "Claude Opus 5.6 sub-agent: the findings, readings and departures of the report, and the README, against the scan and the Lean code"
+    - "Claude Opus 5.6 sub-agent: the account of the literature and of the other formalizations, against the sources"
+  notes: >-
+    Independent agents checked the statements against the scan of the paper, compared the proofs and the
+    programs with the arguments of the paper and of the sources, and checked the findings of the report
+    and its account of the literature. No person has reviewed the work.
+
+alignment:
+  namespace: "Goldberg1984Challenge"
+  statements:
+    - source: "Section 1, p. 1"
+      lean: "Goldberg1984Challenge.density_eq_half_averageDegree"
+      module: "Goldberg1984.Challenge"
+      status: "proved"
+      note: "the density of a graph is half its average degree"
+    - source: "The max-flow min-cut theorem, Section 1, p. 1"
+      lean: "Goldberg1984Challenge.isMinimumCut_iff_flow"
+      module: "Goldberg1984.Challenge"
+      status: "proved"
+      note: "ties the definition of a minimum cut to flows: a cut is minimum exactly when some flow has its capacity as value"
+    - source: "The formalization's model of running times"
+      lean: "Goldberg1984Challenge.runs_unique"
+      module: "Goldberg1984.Challenge"
+      status: "proved"
+      note: "the machine is deterministic: the final memory and the numbers of steps and comparisons are determined by the start"
+    - source: "Section 2, p. 3"
+      lean: "Goldberg1984Challenge.cutCapacity_eq"
+      module: "Goldberg1984.Challenge"
+      status: "proved"
+      note: "the capacity of a cut is m n + 2 |V1| (g - D1), D1 the density of the subgraph induced by V1"
+    - source: "Theorem 1, p. 3"
+      lean: "Goldberg1984Challenge.theorem1"
+      module: "Goldberg1984.Challenge"
+      status: "proved"
+      note: "for a minimum cut, V1 nonempty gives g <= D, and V1 empty gives g >= D"
+    - source: "The remark to Theorem 1, used on p. 7"
+      lean: "Goldberg1984Challenge.remark_theorem1"
+      module: "Goldberg1984.Challenge"
+      status: "proved"
+      note: "for a maximal S, V1 is nonempty exactly when g <= D; the paper refers to this remark and does not contain it (E11)"
+    - source: "Theorem 2, p. 4"
+      lean: "Goldberg1984Challenge.theorem2"
+      module: "Goldberg1984.Challenge"
+      status: "proved"
+      note: "a subgraph of density D' is of maximum density if no subgraph has a density of at least D' + 1/(n(n-1))"
+    - source: "Section 3, p. 5"
+      lean: "Goldberg1984Challenge.algorithm_terminates"
+      module: "Goldberg1984.Challenge"
+      status: "proved"
+      note: "the algorithm ends, whatever minimum cuts it finds"
+    - source: "Section 3, p. 5"
+      lean: "Goldberg1984Challenge.algorithm_isMaximum"
+      module: "Goldberg1984.Challenge"
+      status: "proved"
+      note: "the algorithm returns a maximum density subgraph of a graph with an edge (E4)"
+    - source: "Section 4, p. 5"
+      lean: "Goldberg1984Challenge.algorithm_iterations"
+      module: "Goldberg1984.Challenge"
+      status: "proved"
+      note: "the exact number of iterations, which the printed number bounds (E5)"
+    - source: "Karzanov 1974, cited on p. 5"
+      lean: "Goldberg1984Challenge.karzanov_minimumCut"
+      module: "Goldberg1984.Challenge"
+      status: "proved"
+      note: "a minimum cut with a maximal source side in O(v^3) steps, with additions and comparisons only"
+    - source: "Sleator and Tarjan, cited on pp. 5-6"
+      lean: "Goldberg1984Challenge.sleatorTarjan_minimumCut"
+      module: "Goldberg1984.Challenge"
+      status: "proved"
+      note: "the same in O(v (v + e) log v) steps"
+    - source: "Theorem 3, p. 5"
+      lean: "Goldberg1984Challenge.theorem3"
+      module: "Goldberg1984.Challenge"
+      status: "proved"
+      note: "the time O(M(n + 2, 2n + 2m) log n), the bound of the paper's proof"
+    - source: "Theorem 3, p. 5"
+      lean: "Goldberg1984Challenge.theorem3_printed"
+      module: "Goldberg1984.Challenge"
+      status: "proved, corrected"
+      note: "the printed bound O(M(n, n + m) log n), under a condition on M that the paper leaves out (E6)"
+    - source: "Section 4, p. 5"
+      lean: "Goldberg1984Challenge.running_time_karzanov"
+      module: "Goldberg1984.Challenge"
+      status: "proved"
+      note: "a maximum density subgraph in time O(n^3 log n)"
+    - source: "Section 4, p. 6"
+      lean: "Goldberg1984Challenge.running_time_sleatorTarjan"
+      module: "Goldberg1984.Challenge"
+      status: "proved"
+      note: "a maximum density subgraph in time O(n (n + m) log n log(n + m))"
+    - source: "Section 5, p. 6"
+      lean: "Goldberg1984Challenge.rational_weights"
+      module: "Goldberg1984.Challenge"
+      status: "proved, corrected"
+      note: "rational weights: O(l) minimum cuts, with the capacity W on the arcs from the source (E8)"
+    - source: "Section 5, p. 6"
+      lean: "Goldberg1984Challenge.rational_weights_karzanov"
+      module: "Goldberg1984.Challenge"
+      status: "proved"
+      note: "rational weights in time O(l n^3), which is at most O(l^4)"
+    - source: "Section 5, pp. 7-8"
+      lean: "Goldberg1984Challenge.real_weights"
+      module: "Goldberg1984.Challenge"
+      status: "proved, corrected"
+      note: "real weights in time O(p M), for a program for minimum cuts with p comparisons in M steps (E8, E13)"
+    - source: "Section 5, p. 8"
+      lean: "Goldberg1984Challenge.real_weights_karzanov"
+      module: "Goldberg1984.Challenge"
+      status: "proved"
+      note: "real weights in time O(n^6)"
+    - source: "Section 6, p. 9"
+      lean: "Goldberg1984Challenge.nodeWeighted_rational"
+      module: "Goldberg1984.Challenge"
+      status: "proved, corrected"
+      note: "the first density with weights on the vertices, rational weights, from an interval that contains D (E14)"
+    - source: "Section 6, p. 9"
+      lean: "Goldberg1984Challenge.nodeWeighted_rational_karzanov"
+      module: "Goldberg1984.Challenge"
+      status: "proved"
+      note: "the same with Karzanov's algorithm, in time O(l n^3)"
+    - source: "Section 6, p. 9"
+      lean: "Goldberg1984Challenge.nodeWeighted_real"
+      module: "Goldberg1984.Challenge"
+      status: "proved, corrected"
+      note: "the first density with weights on the vertices, real weights (E14)"
+    - source: "Section 6, p. 9"
+      lean: "Goldberg1984Challenge.nodeWeighted_real_karzanov"
+      module: "Goldberg1984.Challenge"
+      status: "proved"
+      note: "the same with Karzanov's algorithm, in time O(n^6)"
+    - source: "Section 6, p. 9"
+      lean: "Goldberg1984Challenge.ratio_rational"
+      module: "Goldberg1984.Challenge"
+      status: "proved, corrected"
+      note: "the ratio of the weights, rational weights, positive on the vertices, with the precision 1/(B(B-1)) (E15, E16)"
+    - source: "Section 6, p. 9"
+      lean: "Goldberg1984Challenge.ratio_rational_karzanov"
+      module: "Goldberg1984.Challenge"
+      status: "proved, corrected"
+      note: "the same with Karzanov's algorithm, in time O(l n^3)"
+    - source: "Section 6, p. 9"
+      lean: "Goldberg1984Challenge.ratio_real"
+      module: "Goldberg1984.Challenge"
+      status: "proved"
+      note: "the ratio of the weights, real weights, positive on the vertices (E15)"
+    - source: "Section 6, p. 9"
+      lean: "Goldberg1984Challenge.ratio_real_karzanov"
+      module: "Goldberg1984.Challenge"
+      status: "proved"
+      note: "the same with Karzanov's algorithm, in time O(n^6)"
+
+acknowledgements: >-
+  Mathlib (simple graphs, multigraphs, finite sums, real numbers). lean4-nagamochi1992, for the machine
+  and the logic of its programs. The libraries of the collection, NetworkScience and
+  NetSciDenseSubgraphs.
