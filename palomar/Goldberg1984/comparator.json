@@ -1,0 +1,41 @@
+{
+  "challenge_module": "Goldberg1984.Challenge",
+  "solution_module": "Goldberg1984.Solution",
+  "theorem_names": [
+    "Goldberg1984Challenge.density_eq_half_averageDegree",
+    "Goldberg1984Challenge.isMinimumCut_iff_flow",
+    "Goldberg1984Challenge.runs_unique",
+    "Goldberg1984Challenge.cutCapacity_eq",
+    "Goldberg1984Challenge.theorem1",
+    "Goldberg1984Challenge.remark_theorem1",
+    "Goldberg1984Challenge.theorem2",
+    "Goldberg1984Challenge.algorithm_terminates",
+    "Goldberg1984Challenge.algorithm_isMaximum",
+    "Goldberg1984Challenge.algorithm_iterations",
+    "Goldberg1984Challenge.karzanov_minimumCut",
+    "Goldberg1984Challenge.sleatorTarjan_minimumCut",
+    "Goldberg1984Challenge.theorem3",
+    "Goldberg1984Challenge.theorem3_printed",
+    "Goldberg1984Challenge.running_time_karzanov",
+    "Goldberg1984Challenge.running_time_sleatorTarjan",
+    "Goldberg1984Challenge.rational_weights",
+    "Goldberg1984Challenge.rational_weights_karzanov",
+    "Goldberg1984Challenge.real_weights",
+    "Goldberg1984Challenge.real_weights_karzanov",
+    "Goldberg1984Challenge.nodeWeighted_rational",
+    "Goldberg1984Challenge.nodeWeighted_rational_karzanov",
+    "Goldberg1984Challenge.nodeWeighted_real",
+    "Goldberg1984Challenge.nodeWeighted_real_karzanov",
+    "Goldberg1984Challenge.ratio_rational",
+    "Goldberg1984Challenge.ratio_rational_karzanov",
+    "Goldberg1984Challenge.ratio_real",
+    "Goldberg1984Challenge.ratio_real_karzanov"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

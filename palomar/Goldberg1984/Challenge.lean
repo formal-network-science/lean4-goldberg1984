@@ -150,8 +150,9 @@ open scoped Classical in
 /-- The network for the guess `g`: an arc of capacity `w_ij` in each direction for each edge of
 `G`, an arc of capacity `M` from the source to each node, and one of capacity
 `M + 2 g b_i - d_i - 2 a_i` from each node `i` to the sink. In Section 2, `w = 1`, `M = m`, `a = 0`
-and `b = 1`; in Section 6, `a` is the weight of the nodes for the first density, and `b` for the
-second. -/
+and `b = 1`. In Section 5, `w` is the weight of the edges, and `M` its sum `W`. In Section 6, `a` is
+the weight of the nodes for the first density, with `b = 1`, and `b` for the second, with `a = 0`,
+and `M` is the number `m'`. -/
 noncomputable def guessNetwork (G : SimpleGraph V) (w : Sym2 V → ℝ) (a b : V → ℝ) (M g : ℝ) :
     Network (Node V) where
   source := .source
@@ -182,7 +183,8 @@ inductive Search (𝒩 : ℝ → Network (Node V)) (δ : ℝ) : ℕ → ℝ → 
       (rest : Search 𝒩 δ i ((u + l) / 2) u (innerNodes S) V₂) : Search 𝒩 δ (i + 1) l u V₁ V₂
 
 /-- The algorithm of Section 3, applied to `G`, can execute its loop `i` times and return the
-subgraph induced by `V₁`. -/
+subgraph induced by `V₁`. The graph must have two vertices: for `n = 1`, the paper's
+`1 / (n (n - 1))` has no meaning, and it is `0` here, so that the loop does not end. -/
 def Algorithm (G : SimpleGraph V) (i : ℕ) (V₁ : Set V) : Prop :=
   Search (network G) (1 / (Nat.card V * (Nat.card V - 1))) i 0 G.edgeSet.ncard ∅ V₁
 
@@ -194,8 +196,8 @@ The running times are those of programs on a random-access machine with unit cos
 registers and arrays of natural numbers, which can be addresses, and registers and arrays of real
 numbers. A program can copy, compare, and address indirectly. On natural numbers it can only add or
 subtract one, so that the numbers it computes exceed those of the input by at most the number of
-steps. The arithmetic operations on real numbers have unit cost whatever the size of the numbers,
-as the paper supposes for the capacities. -/
+steps, times a constant that depends on the program. The arithmetic operations on real numbers have
+unit cost whatever the size of the numbers, as the paper supposes for the capacities. -/
 
 section Machine
 
@@ -457,10 +459,24 @@ theorem algorithm_iterations {V : Type*} [Finite V] {G : SimpleGraph V} {i : ℕ
 
 /-! ### Section 4 -/
 
+/-- Karzanov 1974: a minimum capacity cut in a network with `v` vertices in `O(v³)` steps. -/
+theorem karzanov_minimumCut : ∃ (Q : Program) (C : ℕ), Q.IsAdditive ∧
+    FindsMaximalMinimumCut Q (fun v _ => C * v ^ 3) (fun v _ => C * v ^ 3) := by
+  sorry
+
+/-- Sleator and Tarjan 1983: a minimum capacity cut in a network with `v` vertices and `e` arcs in
+`O(v (v + e) log v)` steps, which is `O(v e log v)` when `v = O(e)`. -/
+theorem sleatorTarjan_minimumCut : ∃ (Q : Program) (C : ℕ), Q.IsAdditive ∧
+    FindsMaximalMinimumCut Q (fun v e => C * (v * (v + e) * Nat.log 2 v))
+      (fun v e => C * (v * (v + e) * Nat.log 2 v)) := by
+  sorry
+
 /-- **Theorem 3**. Let `M(v, e)` be the time required to find a minimum capacity cut in a network
 with `v` vertices and `e` edges. Then the algorithm runs in time `O(M(n + 2, 2 n + 2 m) log n)`,
 which is the bound of its proof. The program returns the result of a run of the algorithm, and also
-a maximum density subgraph when `G` has no edges, where the algorithm returns the empty graph. -/
+a maximum density subgraph when `G` has no edges, where the algorithm returns the empty graph. The
+graph has at least two vertices, because the precision `1 / (n (n - 1))` has no meaning for one
+vertex. -/
 theorem theorem3 {Q : Program} {M : ℕ → ℕ → ℕ} (hQ : FindsMinimumCut Q M) :
     ∃ (P : Program) (C : ℕ), ∀ (n : ℕ) (G : SimpleGraph (Fin n)), 2 ≤ n →
       ∀ s : Memory, s.HoldsGraph G → ∃ t q s', Runs P s t q s' ∧
@@ -469,8 +485,8 @@ theorem theorem3 {Q : Program} {M : ℕ → ℕ → ℕ} (hQ : FindsMinimumCut Q
             (G.edgeSet.Nonempty → ∃ i, Algorithm G i (s'.marked n)) := by
   sorry
 
-/-- **Theorem 3**, as printed: the time is `O(M(n, n + m) log n)`, when `M` satisfies the condition
-that the paper uses, that it grows by a constant factor at most from `(v, e)` to `(v + 2, 2 e)`. -/
+/-- **Theorem 3**. As printed: the time is `O(M(n, n + m) log n)`, when `M` grows by a constant
+factor at most from `(v, e)` to `(v + 2, 2 e)`. The paper uses this condition without stating it. -/
 theorem theorem3_printed {Q : Program} {M : ℕ → ℕ → ℕ} (hQ : FindsMinimumCut Q M) {c : ℕ}
     (hM : ∀ v e, 2 ≤ v → v ≤ e → M (v + 2) (2 * e) ≤ c * M v e) :
     ∃ (P : Program) (C : ℕ), ∀ (n : ℕ) (G : SimpleGraph (Fin n)), 2 ≤ n →
@@ -498,7 +514,9 @@ theorem running_time_sleatorTarjan :
 /-! ### Section 5 -/
 
 /-- The algorithm for rational weights `p / q`, with a program for the minimum cut. The input has
-the numerators and the denominators in the arrays `p` and `q`, and its length is `l`. -/
+the numerators and the denominators in the arrays `p` and `q`. The length `l` of the input is any
+number that is at least `n` and at least the total length of the numerators and the denominators in
+base `2`. -/
 theorem rational_weights {Q : Program} {M : ℕ → ℕ → ℕ} (hQ : FindsMinimumCut Q M) :
     ∃ (P : Program) (C : ℕ), ∀ (n : ℕ) (G : SimpleGraph (Fin n)) (p q : Sym2 (Fin n) → ℕ) (l : ℕ),
       2 ≤ n → (∀ e ∈ G.edgeSet, 0 < q e) → n ≤ l →
@@ -509,7 +527,8 @@ theorem rational_weights {Q : Program} {M : ℕ → ℕ → ℕ} (hQ : FindsMini
                 IsMaximum (weightedDensity fun e => (p e / q e : ℝ)) (induced G (s'.marked n)) := by
   sorry
 
-/-- "If we use Karzanov min-cut algorithm, the running time is `O(l n³) ≤ O(l⁴)`." -/
+/-- "If we use Karzanov min-cut algorithm, the running time is `O(l n³) ≤ O(l⁴)`." The length `l` is
+as in `rational_weights`. -/
 theorem rational_weights_karzanov :
     ∃ (P : Program) (C : ℕ), ∀ (n : ℕ) (G : SimpleGraph (Fin n)) (p q : Sym2 (Fin n) → ℕ) (l : ℕ),
       2 ≤ n → (∀ e ∈ G.edgeSet, 0 < q e) → n ≤ l →
@@ -522,13 +541,14 @@ theorem rational_weights_karzanov :
 
 /-- The algorithm for real weights, with Megiddo's technique. The program for the minimum cut uses
 only additions and comparisons, and finds a maximal `S`. When it takes `M` steps, of which `p` are
-comparisons, the algorithm takes `O((p + 1) M)` steps: `O(p (p + q))` with `q` additions. -/
+comparisons, the algorithm takes `O(p M)` steps: `O(p (p + q))` for `p` comparisons and `q`
+additions. -/
 theorem real_weights {Q : Program} {M p : ℕ → ℕ → ℕ} (hQ : FindsMaximalMinimumCut Q M p)
     (hA : Q.IsAdditive) :
     ∃ (P : Program) (C : ℕ), ∀ (n : ℕ) (G : SimpleGraph (Fin n)) (w : Sym2 (Fin n) → ℝ), 1 ≤ n →
       (∀ e ∈ G.edgeSet, 0 ≤ w e) → ∀ s : Memory, s.HoldsGraph G → s.HoldsEdgeArray G "w" w →
         ∃ t c s', Runs P s t c s' ∧
-          t ≤ C * ((p (n + 2) (2 * (n + G.edgeSet.ncard)) + 1) *
+          t ≤ C * (p (n + 2) (2 * (n + G.edgeSet.ncard)) *
             M (n + 2) (2 * (n + G.edgeSet.ncard))) ∧
               IsMaximum (weightedDensity w) (induced G (s'.marked n)) := by
   sorry
@@ -543,7 +563,9 @@ theorem real_weights_karzanov :
 
 /-! ### Section 6 -/
 
-/-- The first density with rational weights: `p / q` for the edges and `p' / q'` for the nodes. -/
+/-- The first density with rational weights: `p / q` for the edges and `p' / q'` for the nodes. The
+length `l` of the input is any number that is at least `n` and at least the total length of the
+numerators and the denominators in base `2`. -/
 theorem nodeWeighted_rational {Q : Program} {M : ℕ → ℕ → ℕ} (hQ : FindsMinimumCut Q M) :
     ∃ (P : Program) (C : ℕ), ∀ (n : ℕ) (G : SimpleGraph (Fin n)) (p q : Sym2 (Fin n) → ℕ)
       (p' : Fin n → ℤ) (q' : Fin n → ℕ) (l : ℕ),
@@ -558,19 +580,48 @@ theorem nodeWeighted_rational {Q : Program} {M : ℕ → ℕ → ℕ} (hQ : Find
                     fun i => (p' i / q' i : ℝ)) (induced G (s'.marked n)) := by
   sorry
 
-/-- The first density with real weights. -/
+/-- The first density with rational weights, with Karzanov's algorithm: the time is `O(l n³) ≤
+O(l⁴)`, as in Section 5. -/
+theorem nodeWeighted_rational_karzanov :
+    ∃ (P : Program) (C : ℕ), ∀ (n : ℕ) (G : SimpleGraph (Fin n)) (p q : Sym2 (Fin n) → ℕ)
+      (p' : Fin n → ℤ) (q' : Fin n → ℕ) (l : ℕ),
+      2 ≤ n → (∀ e ∈ G.edgeSet, 0 < q e) → (∀ i, 0 < q' i) → n ≤ l →
+        ∑ᶠ e ∈ G.edgeSet, (Nat.size (p e) + Nat.size (q e)) +
+          ∑ i, (Nat.size (p' i).natAbs + Nat.size (q' i)) ≤ l →
+          ∀ s : Memory, s.HoldsGraph G → s.HoldsEdgeArray G "p" (fun e => p e) →
+            s.HoldsEdgeArray G "q" (fun e => q e) → s.HoldsNodeArray "p'" (fun i => p' i) →
+              s.HoldsNodeArray "q'" (fun i => q' i) → ∃ t c s', Runs P s t c s' ∧
+                t ≤ C * (l * n ^ 3) ∧ t ≤ C * l ^ 4 ∧
+                  IsMaximum (nodeWeightedDensity (fun e => (p e / q e : ℝ))
+                    fun i => (p' i / q' i : ℝ)) (induced G (s'.marked n)) := by
+  sorry
+
+/-- The first density with real weights, with a program for the minimum cut as in `real_weights`, in
+`O(p M)` steps. -/
 theorem nodeWeighted_real {Q : Program} {M p : ℕ → ℕ → ℕ} (hQ : FindsMaximalMinimumCut Q M p)
     (hA : Q.IsAdditive) :
     ∃ (P : Program) (C : ℕ), ∀ (n : ℕ) (G : SimpleGraph (Fin n)) (w : Sym2 (Fin n) → ℝ)
       (v : Fin n → ℝ), 1 ≤ n → (∀ e ∈ G.edgeSet, 0 ≤ w e) →
         ∀ s : Memory, s.HoldsGraph G → s.HoldsEdgeArray G "w" w → s.HoldsNodeArray "v'" v →
           ∃ t c s', Runs P s t c s' ∧
-            t ≤ C * ((p (n + 2) (2 * (n + G.edgeSet.ncard)) + 1) *
+            t ≤ C * (p (n + 2) (2 * (n + G.edgeSet.ncard)) *
               M (n + 2) (2 * (n + G.edgeSet.ncard))) ∧
                 IsMaximum (nodeWeightedDensity w v) (induced G (s'.marked n)) := by
   sorry
 
-/-- The second density with rational weights: `p / q` for the edges and `p' / q'` for the nodes. -/
+/-- The first density with real weights, with Karzanov's algorithm: the time is `O(n⁶)`, as in
+Section 5. -/
+theorem nodeWeighted_real_karzanov :
+    ∃ (P : Program) (C : ℕ), ∀ (n : ℕ) (G : SimpleGraph (Fin n)) (w : Sym2 (Fin n) → ℝ)
+      (v : Fin n → ℝ), 1 ≤ n → (∀ e ∈ G.edgeSet, 0 ≤ w e) →
+        ∀ s : Memory, s.HoldsGraph G → s.HoldsEdgeArray G "w" w → s.HoldsNodeArray "v'" v →
+          ∃ t c s', Runs P s t c s' ∧
+            t ≤ C * n ^ 6 ∧ IsMaximum (nodeWeightedDensity w v) (induced G (s'.marked n)) := by
+  sorry
+
+/-- The second density with rational weights: `p / q` for the edges and `p' / q'` for the nodes,
+with the length `l` as in `nodeWeighted_rational`. The weights of the nodes are positive, a
+condition that the paper leaves out. -/
 theorem ratio_rational {Q : Program} {M : ℕ → ℕ → ℕ} (hQ : FindsMinimumCut Q M) :
     ∃ (P : Program) (C : ℕ), ∀ (n : ℕ) (G : SimpleGraph (Fin n)) (p q : Sym2 (Fin n) → ℕ)
       (p' q' : Fin n → ℕ) (l : ℕ),
@@ -585,16 +636,44 @@ theorem ratio_rational {Q : Program} {M : ℕ → ℕ → ℕ} (hQ : FindsMinimu
                     fun i => (p' i / q' i : ℝ)) (induced G (s'.marked n)) := by
   sorry
 
-/-- The second density with real weights. -/
+/-- The second density with rational weights, with Karzanov's algorithm: the time is `O(l n³) ≤
+O(l⁴)`, as in Section 5. The weights of the nodes are positive, a condition that the paper leaves
+out. -/
+theorem ratio_rational_karzanov :
+    ∃ (P : Program) (C : ℕ), ∀ (n : ℕ) (G : SimpleGraph (Fin n)) (p q : Sym2 (Fin n) → ℕ)
+      (p' q' : Fin n → ℕ) (l : ℕ),
+      2 ≤ n → (∀ e ∈ G.edgeSet, 0 < q e) → (∀ i, 0 < p' i ∧ 0 < q' i) → n ≤ l →
+        ∑ᶠ e ∈ G.edgeSet, (Nat.size (p e) + Nat.size (q e)) +
+          ∑ i, (Nat.size (p' i) + Nat.size (q' i)) ≤ l →
+          ∀ s : Memory, s.HoldsGraph G → s.HoldsEdgeArray G "p" (fun e => p e) →
+            s.HoldsEdgeArray G "q" (fun e => q e) → s.HoldsNodeArray "p'" (fun i => p' i) →
+              s.HoldsNodeArray "q'" (fun i => q' i) → ∃ t c s', Runs P s t c s' ∧
+                t ≤ C * (l * n ^ 3) ∧ t ≤ C * l ^ 4 ∧
+                  IsMaximum (ratioDensity (fun e => (p e / q e : ℝ))
+                    fun i => (p' i / q' i : ℝ)) (induced G (s'.marked n)) := by
+  sorry
+
+/-- The second density with real weights, with a program for the minimum cut as in `real_weights`,
+in `O(p M)` steps. The weights of the nodes are positive, a condition that the paper leaves out. -/
 theorem ratio_real {Q : Program} {M p : ℕ → ℕ → ℕ} (hQ : FindsMaximalMinimumCut Q M p)
     (hA : Q.IsAdditive) :
     ∃ (P : Program) (C : ℕ), ∀ (n : ℕ) (G : SimpleGraph (Fin n)) (w : Sym2 (Fin n) → ℝ)
       (v : Fin n → ℝ), 1 ≤ n → (∀ e ∈ G.edgeSet, 0 ≤ w e) → (∀ i, 0 < v i) →
         ∀ s : Memory, s.HoldsGraph G → s.HoldsEdgeArray G "w" w → s.HoldsNodeArray "v'" v →
           ∃ t c s', Runs P s t c s' ∧
-            t ≤ C * ((p (n + 2) (2 * (n + G.edgeSet.ncard)) + 1) *
+            t ≤ C * (p (n + 2) (2 * (n + G.edgeSet.ncard)) *
               M (n + 2) (2 * (n + G.edgeSet.ncard))) ∧
                 IsMaximum (ratioDensity w v) (induced G (s'.marked n)) := by
+  sorry
+
+/-- The second density with real weights, with Karzanov's algorithm: the time is `O(n⁶)`, as in
+Section 5. The weights of the nodes are positive, a condition that the paper leaves out. -/
+theorem ratio_real_karzanov :
+    ∃ (P : Program) (C : ℕ), ∀ (n : ℕ) (G : SimpleGraph (Fin n)) (w : Sym2 (Fin n) → ℝ)
+      (v : Fin n → ℝ), 1 ≤ n → (∀ e ∈ G.edgeSet, 0 ≤ w e) → (∀ i, 0 < v i) →
+        ∀ s : Memory, s.HoldsGraph G → s.HoldsEdgeArray G "w" w → s.HoldsNodeArray "v'" v →
+          ∃ t c s', Runs P s t c s' ∧
+            t ≤ C * n ^ 6 ∧ IsMaximum (ratioDensity w v) (induced G (s'.marked n)) := by
   sorry
 
 end Goldberg1984Challenge
