@@ -8,10 +8,10 @@ public import Goldberg1984.Programs.LowerBound.Network
 A program that finds minimum cuts must read the capacities, so that its time is at least linear in
 the size of the network of Section 2.
 
-The paper gives no argument for it. The one here takes a partition of the vertices with half of the
-edges across, and the capacities of `sideNetwork`, for which only one cut is minimum and has the
-capacity `0`. The program must read the capacity of every arc across this cut, because a greater
-capacity on any one of them would give another minimum cut. -/
+The paper gives no argument for it. The one here takes a partition of the vertices with at least
+half of the edges across, and the capacities of `sideNetwork`, for which only one cut is minimum and
+has the capacity `0`. The program must read the capacity of every arc across this cut, because the
+capacity `3` on any one of them gives another minimum cut. -/
 
 @[expose] public section
 

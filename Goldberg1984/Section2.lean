@@ -171,7 +171,8 @@ theorem theorem1 [Finite V] [Nonempty V] (hS : (network G g).IsMinimumCut S) :
 
 The paper has no remark to Theorem 1, and so gives no argument. The one here is in the terms of the
 proof of Theorem 1: for `g = D`, the cut of a subgraph of maximum density has at most the capacity
-of the cut `S = {s}`, so that both are minimum cuts when `V₁` is empty for one of them. -/
+of the cut `S = {s}`. If `V₁` is empty for a minimum cut, the cut of this subgraph is therefore
+minimum too, and its set `S` is larger. -/
 theorem remark_theorem1 [Finite V] [Nonempty V] (hS : Maximal (network G g).IsMinimumCut S) :
     (innerNodes S).Nonempty ↔ g ≤ maximum (density (G := G)) := by
   rw [density_eq_generalDensity]

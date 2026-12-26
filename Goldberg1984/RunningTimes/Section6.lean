@@ -67,7 +67,10 @@ theorem Setup.isMaximum_of_ratio_search {n : ℕ} {G : SimpleGraph (Fin n)}
 
 /-- **Section 6** (`sec6:rational`). The first density with rational weights: `p / q` for the edges
 and `p' / q'` for the nodes. The length `l` of the input is any number that is at least `n` and at
-least the total length of the numerators and the denominators in base `2`. -/
+least the total length of the numerators and the denominators in base `2`.
+
+Departure from the paper: the first interval contains `D`, which can be outside `[0, W]`, and the
+search starts with `V₁ = {0}`, as in `exists_search_from_vertex`. -/
 theorem nodeWeighted_rational {Q : Program} {M : ℕ → ℕ → ℕ} (hQ : FindsMinimumCut Q M) :
     ∃ (P : Program) (C : ℕ), ∀ (n : ℕ) (G : SimpleGraph (Fin n)) (p q : Sym2 (Fin n) → ℕ)
       (p' : Fin n → ℤ) (q' : Fin n → ℕ) (l : ℕ),
@@ -136,7 +139,9 @@ theorem nodeWeighted_rational_karzanov :
   exact ⟨t, r, s', hr, ht.1, ht.2, h⟩
 
 /-- **Section 6** (`sec6:real`). The first density with real weights, with a program for the
-minimum cut as in `real_weights`, in `O(p M)` steps. -/
+minimum cut as in `real_weights`, in `O(p M)` steps.
+
+Departure from the paper: the first interval is finite, as in `exists_real_search`. -/
 theorem nodeWeighted_real {Q : Program} {M p : ℕ → ℕ → ℕ} (hQ : FindsMaximalMinimumCut Q M p)
     (hA : Q.IsAdditive) :
     ∃ (P : Program) (C : ℕ), ∀ (n : ℕ) (G : SimpleGraph (Fin n)) (w : Sym2 (Fin n) → ℝ)
@@ -175,7 +180,12 @@ theorem nodeWeighted_real_karzanov :
 
 /-- **Section 6** (`sec6:ratio.rational`). The second density with rational weights: `p / q` for the
 edges and `p' / q'` for the nodes, with the length `l` as in `nodeWeighted_rational`. The weights of
-the nodes are positive, a condition that the paper leaves out. -/
+the nodes are positive, a condition that the paper leaves out.
+
+Departure from the paper: the search stops at the precision `1 / (B (B - 1))`, for the sum `B` of
+the weights of the nodes after the multiplication by the denominators, as in `ratio_theorem2`, and
+it starts with `V₁ = {0}`, as in `theorem3`. The number of guesses is `O(l)` because
+`W B (B - 1) ≤ 2 ^ (3 l)`. -/
 theorem ratio_rational {Q : Program} {M : ℕ → ℕ → ℕ} (hQ : FindsMinimumCut Q M) :
     ∃ (P : Program) (C : ℕ), ∀ (n : ℕ) (G : SimpleGraph (Fin n)) (p q : Sym2 (Fin n) → ℕ)
       (p' q' : Fin n → ℕ) (l : ℕ),
@@ -270,7 +280,9 @@ theorem ratio_rational_karzanov :
 
 /-- **Section 6** (`sec6:ratio.real`). The second density with real weights, with a program for
 the minimum cut as in `real_weights`, in `O(p M)` steps. The weights of the nodes are positive, a
-condition that the paper leaves out. -/
+condition that the paper leaves out.
+
+Departure from the paper: the first interval is finite, as in `exists_real_search`. -/
 theorem ratio_real {Q : Program} {M p : ℕ → ℕ → ℕ} (hQ : FindsMaximalMinimumCut Q M p)
     (hA : Q.IsAdditive) :
     ∃ (P : Program) (C : ℕ), ∀ (n : ℕ) (G : SimpleGraph (Fin n)) (w : Sym2 (Fin n) → ℝ)
