@@ -6,12 +6,12 @@ public import Mathlib.Logic.Relation
 
 /-! # Blocking flows in the layered network of the shortest paths
 
-Dinitz 1970 finds a maximum flow in phases. Each phase looks at the *residual network*, takes its
-arcs on the shortest paths from the source, and finds a *blocking flow* in this layered network: one
-that saturates an arc of each of its paths from the source to the sink. This file has the residual
-network and its place in the memory of the machine, and says what a program that finds a blocking
-flow does. The names of the phases have the prefix `d.`, and a program for a blocking flow
-assigns only names with the prefix `b.`. -/
+The algorithm of Dinitz (1970), in the form that Karzanov (1974) gives it, finds a maximum flow in
+phases. Each phase looks at the *residual network*, takes its arcs on the shortest paths from the
+source, and finds a *blocking flow* in this layered network: one that saturates an arc of each of its
+paths from the source to the sink. This file has the residual network and its place in the memory of
+the machine, and says what a program that finds a blocking flow does. The names of the phases have
+the prefix `d.`, and a program for a blocking flow assigns only names with the prefix `b.`. -/
 
 @[expose] public section
 
@@ -71,8 +71,8 @@ structure Residual.IsBlockingFlow (R : Residual) (lv : ℕ → ℕ) (f : ℕ →
   blocking : ¬ Relation.ReflTransGen
     (fun x y => ∃ a, R.IsLayered lv a ∧ R.tail a = x ∧ R.head a = y ∧ f a < R.r a) R.source R.sink
 
-/-- `p` and the array `next` give the list `l`: `p = 0` for the empty list, and otherwise `p = a + 1`
-for the first element `a`, which `next a` follows in the same way. -/
+/-- `p` and the array `next` give the list `l`: `p = 0` for the empty list, and otherwise
+`p = a + 1` for the first element `a`, which `next a` follows in the same way. -/
 def IsLinkedList (next : ℕ → ℕ) : ℕ → List ℕ → Prop
   | p, [] => p = 0
   | p, a :: l => p = a + 1 ∧ IsLinkedList next (next a) l
