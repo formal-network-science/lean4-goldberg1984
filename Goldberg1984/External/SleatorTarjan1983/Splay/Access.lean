@@ -7,9 +7,14 @@ public import Goldberg1984.External.SleatorTarjan1983.Splay.Rotate
 Splaying a node `x` moves it to the root of its binary tree by steps of one or two rotations. The
 rank of a node is the binary logarithm of its size, rounded down, and the potential of a virtual
 tree is the sum of the ranks. By the argument of the access lemma of Sleator and Tarjan
-("Self-adjusting binary search trees", J. ACM 32 (1985), Lemma 1), in the form for integral ranks, a
-step of two rotations increases the potential by at most three times the increase of the rank of
-`x`, less one, and a step of one rotation by at most the increase of the rank of `x`. -/
+("Self-adjusting binary search trees", J. ACM 32 (1985), Lemma 1), a step of two rotations
+increases the potential by at most three times the increase of the rank of `x`, less one, and a step
+of one rotation by at most three times this increase. The lemma for a whole splaying is
+`splayProg_within`, for the program.
+
+Departure from this article: its ranks are the logarithms, not rounded. By its remark (p. 659), the
+first analysis of the authors had the discrete logarithm ("Self-adjusting binary trees", STOC 1983,
+235-245). The potentials here are natural numbers, like the numbers of steps. -/
 
 @[expose] public section
 

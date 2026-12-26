@@ -6,7 +6,8 @@ public import Goldberg1984.Machine.Loops
 /-! # The operations that change the trees
 
 The programs for the initial forest, in which each node is a root, for the addition of an edge, and
-for the removal of an edge (Sleator and Tarjan, J. Comput. System Sci. 26 (1983), Section 3). -/
+for the removal of an edge (Sleator and Tarjan, "Self-adjusting binary search trees", J. ACM 32
+(1985), Section 6). -/
 
 @[expose] public section
 

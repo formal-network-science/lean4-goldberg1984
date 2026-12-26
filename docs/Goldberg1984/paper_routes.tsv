@@ -32,7 +32,7 @@ sec3:difference.eq	claim	0
 sec3:difference.ne	claim	0
 sec3:difference	claim	1	sec3:difference.eq,sec3:difference.ne
 thm:2	theorem	1	sec3:difference,sec3:values.density
-sec3:invariant	claim	0
+sec3:invariant	claim	1	thm:1.first,thm:1
 sec3:end	claim	0
 sec3:terminates	claim	0
 sec3:algorithm	claim	1	sec3:end,sec3:invariant,thm:2
@@ -47,9 +47,9 @@ thm:3.dominating	claim	0
 thm:3	theorem	1	thm:3.log,thm:3.dominating,sec3:algorithm
 thm:3.printed	theorem	1	thm:3
 cited:karzanov	cited	0
-sec4:karzanov	claim	1	thm:3,cited:karzanov
+sec4:karzanov	claim	1	thm:3.printed,cited:karzanov
 cited:sleator-tarjan	cited	0
-sec4:sleator-tarjan	claim	1	thm:3,cited:sleator-tarjan
+sec4:sleator-tarjan	claim	1	thm:3.printed,cited:sleator-tarjan
 sec4:sparse	claim	0
 sec4:sparse.linear	claim	0
 # 5. Generalization to weighted graphs (pp. 6-8)

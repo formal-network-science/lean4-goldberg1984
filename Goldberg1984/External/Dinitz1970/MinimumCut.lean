@@ -7,9 +7,12 @@ public import Goldberg1984.Machine.Compose
 /-! # Minimum cuts by blocking flows
 
 Dinitz, "Algorithm for solution of a problem of maximum flow in networks with power estimation",
-Soviet Math. Dokl. 11 (1970): a maximum flow is reached after at most `k - 1` phases, since each one
-increases the distance from the source to the sink in the residual network. The nodes that do not
-reach the sink in the last residual network are the maximal set `S` of a minimum cut. -/
+Soviet Math. Dokl. 11 (1970): each phase increases the distance from the source to the sink in the
+residual network, so that the number of phases is at most the number of nodes.
+
+The article finds a maximum flow. The minimum cut is supplied here for Section 5 of the paper, which
+asks for a maximal set `S`: it has the nodes that do not reach the sink in the last residual
+network, which a search from the sink finds. -/
 
 @[expose] public section
 

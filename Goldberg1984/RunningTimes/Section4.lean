@@ -71,11 +71,15 @@ theorem Setup.isMaximum_density_of_search {V : Type*} [Finite V] {G : SimpleGrap
     exact ⟨algorithm_isMaximum hG h', fun _ => ⟨i, h'⟩⟩
 
 /-- **Theorem 3** (`thm:3`). Let `M(v, e)` be the time required to find a minimum capacity cut in a
-network with `v` vertices and `e` edges. Then the algorithm runs in time `O(M(n + 2, 2 n + 2 m) log
-n)`, which is the bound of its proof. The program returns the result of a run of the algorithm, and
-also a maximum density subgraph when `G` has no edges, where the algorithm returns the empty graph.
-The graph has at least two vertices, because the precision `1 / (n (n - 1))` has no meaning for one
-vertex. -/
+network with `v` vertices and `e` edges. Then the algorithm runs in time
+`O(M(n + 2, 2 n + 2 m) log n)`, which is the bound of its proof. The program returns the result of a
+run of the algorithm, and also a maximum density subgraph when `G` has no edges, where the algorithm
+returns the empty graph. The graph has at least two vertices, because the precision
+`1 / (n (n - 1))` has no meaning for one vertex.
+
+Departure from the paper: the program starts with `V₁ = {0}` instead of the empty set. When `G` has
+an edge, a guess is raised, and the first value of `V₁` does not matter. The paper calls the minimum
+cut the dominating step without an argument: it is `exists_le_time`. -/
 theorem theorem3 {Q : Program} {M : ℕ → ℕ → ℕ} (hQ : FindsMinimumCut Q M) :
     ∃ (P : Program) (C : ℕ), ∀ (n : ℕ) (G : SimpleGraph (Fin n)), 2 ≤ n →
       ∀ s : Memory, s.HoldsGraph G → ∃ t q s', Runs P s t q s' ∧
@@ -176,8 +180,8 @@ theorem running_time_sleatorTarjan :
         omega
     _ = _ := by ring
 
-/-- **Section 4** (`sec4:sparse`). The second bound "is better for sparse graphs": it is of a
-smaller order than `n³ log n` when `(n + m) log (n + m)` is of a smaller order than `n²`. -/
+/-- **Section 4** (`sec4:sparse`). The second bound is "a better bound for sparse graphs": it is of
+a smaller order than `n³ log n` when `(n + m) log (n + m)` is of a smaller order than `n²`. -/
 theorem sleatorTarjan_isLittleO {m : ℕ → ℕ}
     (hm : (fun n : ℕ => ((n + m n : ℕ) : ℝ) * Real.logb 2 (n + m n)) =o[Filter.atTop]
       fun n : ℕ => (n : ℝ) ^ 2) :

@@ -144,7 +144,7 @@ theorem maximum_eq_of_runs (hQ : FindsMaximalMinimumCut Q M p) (hn : 0 < n)
   exact exists_maximal hS
 
 /-- The last computation: a minimum cut with a maximal `S` for the lower end of the interval. -/
-def finish (L Q : Program) : Program := "g" ≔ᵣ "z.x" ;; guess L Q ;; copyVertices
+def finish (L Q : Program) : Program := "g" ≔ᵣ "z.x" ;; guess L Q ;; copyMarks
 
 /-- "The subgraph is produced even if the maximal density is equal to `x`." -/
 theorem finish_within (hL : Loads L C) (hQ : FindsMaximalMinimumCut Q M p) (hn : 0 < n)
@@ -163,9 +163,12 @@ theorem finish_within (hL : Loads L C) (hQ : FindsMaximalMinimumCut Q M p) (hn :
   rw [wp_seq]
   refine (guess_within hL hQ hn hs₁ (by simp) hp).wp (by omega) ?_
   rintro s₂ k ⟨⟨S, hS, hi⟩, ha⟩ - hk
-  refine (copyVertices_within s₂ n (ha.holdsProblem_named hs₁).graph.nodes).wp (by omega)
-    fun s' _ h _ _ => ?_
-  rw [h, ← hi]
+  have hn₂ : s₂.nat "n" = n := (ha.holdsProblem_named hs₁).graph.nodes
+  refine (copyMarks_within s₂).wp (by omega) fun s' _ h _ _ => ?_
+  have h' : s'.marked n = markedVertices s₂ n := by
+    ext i
+    simp only [Memory.marked, markedVertices, Set.mem_ofPred_eq, h i (hn₂ ▸ i.2)]
+  rw [h', ← hi]
   rw [← hx] at hS
   exact isMaximum_of_maximal hw hb hS
 

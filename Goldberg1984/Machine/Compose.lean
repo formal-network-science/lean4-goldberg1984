@@ -4,8 +4,8 @@ public import Goldberg1984.Machine.Basic
 
 /-! # The composition of specifications
 
-Adapted from lean4-nagamochi1992 (<https://github.com/formal-network-science/lean4-nagamochi1992>, commit 8b0d817,
-Apache-2.0).
+Adapted from lean4-nagamochi1992 (<https://github.com/formal-network-science/lean4-nagamochi1992>,
+commit 8b0d817, Apache-2.0).
 
 Rules that build the specification `Within P s T R` of a program from those of its parts, and the
 rule of a loop that doubles a number at each iteration, whose time is a geometric series. -/

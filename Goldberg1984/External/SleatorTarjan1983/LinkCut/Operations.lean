@@ -7,8 +7,12 @@ public import Goldberg1984.External.SleatorTarjan1983.LinkCut.Forest
 
 The representation of a forest with costs by a virtual tree in the memory, and the programs for the
 root of a tree, the cost of a node, the least cost on a path and the addition to the costs on a path
-(Sleator and Tarjan, J. Comput. System Sci. 26 (1983), Section 3). Each one begins with expose,
-which puts the path from the node to the root in one binary tree. -/
+(Sleator and Tarjan, "Self-adjusting binary search trees", J. ACM 32 (1985), Section 6). Each one
+begins with expose, which puts the path from the node to the root in one binary tree.
+
+In the article of 1985 the costs belong to the nodes. Here they belong to the edges, as in "A data
+structure for dynamic trees" (1983), and the cost of an edge is stored at its lower node, so that
+the root of a tree has no cost. For this reason `minProg` differs from the `find min` of 1985. -/
 
 @[expose] public section
 
@@ -129,7 +133,12 @@ theorem costProg_spec (h : Rep k s F φ) (hv : s.nat "b.x.v" < k)
 /-! ### The least cost on a path -/
 
 /-- `mincost(v)`: the root `r` of the tree of `v` is moved to the root of the binary tree of the
-exposed path. The right child of `r` has the other nodes of the path below it. -/
+exposed path. The right child of `r` has the other nodes of the path below it, which are those with
+a cost, and stores the node of least cost among them.
+
+Departure from Sleator and Tarjan 1985: there each node has a cost, also the root, and `find min`
+walks down to the node of least cost and splays it. Here the walk is not needed, because each node
+stores the node of least cost below it. -/
 def minProg : Program :=
   exposeArg ;; "b.y.x" ≔ "b.y.t"⟪"b.y.v"⟫ ;; splayProg ;; "b.y.b" ≔ "b.y.r"⟪"b.y.x"⟫ ;;
     "b.x.w" ≔ .pred ("b.y.m"⟪"b.y.b"⟫) ;;

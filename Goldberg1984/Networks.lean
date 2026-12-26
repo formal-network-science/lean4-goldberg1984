@@ -52,7 +52,8 @@ theorem IsMinimumCut.union (h : 𝒩.IsProper) (hS : 𝒩.IsMinimumCut S) (hS' :
   have h3 := hS.2 _ hS''
   linarith
 
-/-- A maximal minimum cut contains every other one. -/
+/-- The set `S` of a maximal minimum cut contains that of every other one, so that "a maximal S-set"
+has one meaning, for the inclusion and for the number of nodes. -/
 theorem subset_of_maximal (h : 𝒩.IsProper) (hS : Maximal 𝒩.IsMinimumCut S)
     (hS' : 𝒩.IsMinimumCut S') : S' ⊆ S :=
   Set.subset_union_right.trans (hS.2 (hS.1.union h hS') Set.subset_union_left)

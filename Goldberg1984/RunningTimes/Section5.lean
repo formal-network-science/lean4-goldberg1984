@@ -19,8 +19,8 @@ namespace Goldberg1984
 
 open Setup
 
-/-- From an interval of length at most `2 ^ l`, the search makes a number `k` of iterations of the
-order of `l`, and `2 ^ k δ` is greater than the length of the interval. -/
+/-- For an interval of a length `W ≤ 2 ^ l` and the precision `δ = 1 / (n (n - 1))`, there is a
+number `k ≤ 4 l` with `W < 2 ^ k δ`: the number of iterations of a search. -/
 theorem Setup.exists_iterations_weighted {n l : ℕ} (hn : 2 ≤ n) (hl : n ≤ l) {W : ℝ}
     (hW : W ≤ 2 ^ l) : ∃ k : ℕ, k ≤ 4 * l ∧ W < 2 ^ k * (1 / (n * (n - 1))) := by
   have hn' : 2 ≤ Nat.card (Fin n) := by rwa [Nat.card_fin]
@@ -81,7 +81,10 @@ theorem Setup.le_of_karzanov_real {C K n t : ℕ} (hn : 1 ≤ n)
 /-- **Section 5** (`sec5:rational`). The algorithm for rational weights `p / q`, with a program for
 the minimum cut. The input has the numerators and the denominators in the arrays `p` and `q`. The
 length `l` of the input is any number that is at least `n` and at least the total length of the
-numerators and the denominators in base `2`. -/
+numerators and the denominators in base `2`.
+
+Departure from the paper: the arcs from the source have the capacity `W` instead of `m`, as in
+`weighted_isProper`, and the search starts with `V₁ = {0}`, as in `theorem3`. -/
 theorem rational_weights {Q : Program} {M : ℕ → ℕ → ℕ} (hQ : FindsMinimumCut Q M) :
     ∃ (P : Program) (C : ℕ), ∀ (n : ℕ) (G : SimpleGraph (Fin n)) (p q : Sym2 (Fin n) → ℕ) (l : ℕ),
       2 ≤ n → (∀ e ∈ G.edgeSet, 0 < q e) → n ≤ l →
@@ -141,8 +144,12 @@ theorem rational_weights_karzanov :
 
 /-- **Section 5** (`sec5:real`). The algorithm for real weights, with Megiddo's technique. The
 program for the minimum cut uses only additions and comparisons, and finds a maximal `S`. When it
-takes `M` steps, of which `p` are comparisons, the algorithm takes `O(p M)` steps: `O(p (p + q))`
-for `p` comparisons and `q` additions. -/
+takes `M` steps, of which `p` are comparisons, the algorithm takes `O(p M)` steps. The paper has
+`O(p (p + q))` for `p` comparisons and `q` additions, and supposes that the program runs in time
+`O(p + q)`. Here `M` counts every step, also those that are neither.
+
+Departure from the paper: the arcs from the source have the capacity `W` instead of `m`, as in
+`weighted_isProper`, and the first interval is finite, as in `exists_real_search`. -/
 theorem real_weights {Q : Program} {M p : ℕ → ℕ → ℕ} (hQ : FindsMaximalMinimumCut Q M p)
     (hA : Q.IsAdditive) :
     ∃ (P : Program) (C : ℕ), ∀ (n : ℕ) (G : SimpleGraph (Fin n)) (w : Sym2 (Fin n) → ℝ), 1 ≤ n →

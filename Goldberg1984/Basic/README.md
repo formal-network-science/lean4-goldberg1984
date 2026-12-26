@@ -1,9 +1,9 @@
 # General mathematics
 
-Lemmas that say nothing about network science, filed by field as Mathlib files them
-(`Combinatorics/`, `Probability/`, … in `Goldberg1984/Basic/`) and named as Mathlib would name
-them, so that they can be contributed to Mathlib. They import only Mathlib.
+Lemmas that say nothing about densities, networks or programs. They import only Mathlib.
 
-Before adding one, search Mathlib and lean4-netsci (`NetworkScience/ForMathlib/`): a lemma that a
-second repository of the collection needs moves up the tree, to the lowest hub above both
-(lean4-netsci, docs/CONVENTIONS.md, Section 4).
+| Module | Contents |
+| --- | --- |
+| [`Arithmetic.lean`](Arithmetic.lean) | differences of fractions with bounded denominators, logarithms in base `2`, and products of numbers `1 + x` |
+| [`Finsum.lean`](Finsum.lean) | sums over sets of a finite type |
+| [`EdgeSum.lean`](EdgeSum.lean) | sums over the edges and the pairs of adjacent vertices of a simple graph |

@@ -6,15 +6,20 @@ public import Goldberg1984.External.SleatorTarjan1983.LinkCut.Paths
 /-! # The program expose
 
 The program `exposeProg` makes a single solid path of the path from the node `b.y.v` to the root of
-its tree, and moves this node to the root of the virtual tree (Sleator and Tarjan, J. Comput. System
-Sci. 26 (1983), Section 3). It splays the node, makes the edge above its solid path solid, and goes
-on at the parent of this path; at the end it splays the node again.
+its tree, and moves this node to the root of the virtual tree. It splays the node, makes the edge
+above its solid path solid, and goes on at the parent of this path; at the end it splays the node
+again. This is the splaying in a virtual tree of "Self-adjusting binary search trees" (Sleator and
+Tarjan, J. ACM 32 (1985), Section 6).
 
-The time is analyzed as in "Self-adjusting binary search trees" (Sleator and Tarjan, J. ACM 32
-(1985), Section 6). The increases of the ranks in the first phase add up to at most the rank of the
-root. Each round takes a constant time more, which this sum does not pay. The number of the rounds
-is the depth of the node at the end of the first phase, plus one, and the last splaying pays for
-them. -/
+Departure from this article: the first round also cuts off the part of the solid path below the
+node, as the operation `expose` of "A data structure for dynamic trees" does (Sleator and Tarjan, J.
+Comput. System Sci. 26 (1983), Section 3). The binary tree of the node has then only the nodes of
+the path to the root, so that the least cost and the addition of a cost concern the whole tree.
+
+The time is analyzed as in the article of 1985. The increases of the ranks in the first phase add up
+to at most the rank of the root. Each round takes a constant time more, which this sum does not pay.
+The number of the rounds is the depth of the node at the end of the first phase, plus one, and the
+last splaying pays for them. -/
 
 @[expose] public section
 

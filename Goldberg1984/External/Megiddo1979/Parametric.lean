@@ -28,8 +28,8 @@ most `D`, in `tO` steps.
 
 The simulation of `A` has the interval in the registers `z.x` and `z.y`. When `A` takes at most `t`
 steps, `p` of them comparisons, the simulation takes `O(t + p tO)` steps, and ends with an interval
-in which `A` runs in the same way for every `g`. With `t = q + p`, and a run of `A` for `O`, this is
-the time of the theorem. -/
+in which `A` runs in the same way for every `g`. When `t` is `O(q + p)`, as the source supposes, and
+`O` is a run of `A`, this is the time of the theorem. -/
 theorem exists_simulation (A O : Program) (hA : A.IsAdditive) : ∃ (P : Program) (C : ℕ),
     ∀ (s : Memory) (D : ℝ) (t p tO : ℕ) (I : Memory → Prop), I s →
       (∀ s₁ s₂, I s₁ → AgreeOff simulationNames s₁ s₂ → I s₂) →
@@ -37,7 +37,7 @@ theorem exists_simulation (A O : Program) (hA : A.IsAdditive) : ∃ (P : Program
         Within O s₁ tO fun s₂ => I s₂ ∧
           AgreeOff simulationNamesᶜ s₁ s₂ ∧ (s₂.nat "o" = 1 ↔ s₁.real "z.g" ≤ D)) →
       s.real "z.x" ≤ D → D < s.real "z.y" →
-      (∀ g ∈ Set.Ico (s.real "z.x") (s.real "z.y"),
+      (∀ g ∈ Set.Ioo (s.real "z.x") (s.real "z.y"),
         ∃ t' q s', Runs A (lineOf s g) t' q s' ∧ t' ≤ t ∧ q ≤ p) →
         Within P s (C * (t + p * (tO + 1))) fun s' => I s' ∧ s'.real "z.x" ≤ D ∧
           D < s'.real "z.y" ∧ s.real "z.x" ≤ s'.real "z.x" ∧ s'.real "z.y" ≤ s.real "z.y" ∧
@@ -47,11 +47,11 @@ theorem exists_simulation (A O : Program) (hA : A.IsAdditive) : ∃ (P : Program
   have hO : Decides O I D (s.real "z.x") (s.real "z.y") tO := ⟨inv, run⟩
   have hready : Ready I D (s.real "z.x") (s.real "z.y") s := ⟨hs, hx, hy, le_rfl, le_rfl⟩
   obtain ⟨t', q, u, r, s', hr, hu, hn, hA'⟩ := simulate_spec (T := t) hO hA hready fun g hg => by
-    obtain ⟨t', q, s', hr, ht, -⟩ := h g (Set.Ioo_subset_Ico_self hg)
+    obtain ⟨t', q, s', hr, ht, -⟩ := h g hg
     exact ⟨t', ht, q, s', hr⟩
   -- the bounds on the common run come from any `g` in the interval that is left
   obtain ⟨g, hg⟩ := hn.ready.nonempty
-  obtain ⟨t₁, q₁, s₁, hr₁, ht₁, hq₁⟩ := h g (Set.Ioo_subset_Ico_self (hn.mem hg))
+  obtain ⟨t₁, q₁, s₁, hr₁, ht₁, hq₁⟩ := h g (hn.mem hg)
   obtain ⟨rfl, rfl, -⟩ := runs_unique hr₁ (hA' g hg)
   refine ⟨u, r, s', hr, hu.trans ?_, hn.ready.inv, hn.ready.le, hn.ready.lt, hn.left, hn.right,
     t₁, q₁, hA'⟩

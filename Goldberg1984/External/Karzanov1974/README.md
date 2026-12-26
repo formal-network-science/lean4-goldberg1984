@@ -18,8 +18,10 @@ for weighted graphs.
 | a blocking flow in the layered network of a residual network with `k` nodes and `A` arcs, in `O(k² + A)` steps | `exists_blockingFlow_program` in [`BlockingFlow.lean`](BlockingFlow.lean) |
 | a minimum cut `(S, T)` with a maximal set `S`, in a network with `v` vertices, in `O(v³)` steps | `exists_minimumCut_program` in [`MinimumCut.lean`](MinimumCut.lean) |
 
-Both programs only add, subtract and compare capacities. The second one comes from the first by the phases
-of [`Dinitz1970`](../Dinitz1970/README.md), with at most `v²` arcs, one for each pair of nodes.
+Both programs only add, subtract and compare capacities. The first statement is that of the article. The
+second one comes from it by the phases of [`Dinitz1970`](../Dinitz1970/README.md), with at most `v²` arcs, one
+for each pair of nodes. The article speaks of a maximum flow and not of cuts: the minimum cut and its maximal
+set `S` are supplied there.
 
 ## The argument
 
@@ -42,17 +44,19 @@ The algorithm stops when no node has an excess.
 | P1 and P2 | the fields `nonneg`, `le`, `excess` and `excess_nonneg` of `Good` |
 | P3, P4, and the statement 2°: closed arcs are blocked | `Good.blocked`, for the nodes that have passed over all their arcs |
 | if a preflow has no excess, it is a blocking flow | `Good.isBlockingFlow` |
-| Lemma 1: these properties are kept | `Good.send`, `Good.pass`, `Good.close`, `Good.undo`, `Good.forget`, and `wp_advance` and `wp_balance` for the two parts of an iteration |
-| Lemma 2: only additions of the last iteration that reached the level are undone | the field `excess_le` of `Good`, and `Good.exists_fresh` |
+| Lemma 1, that these properties are kept, and that blocked nodes stay blocked | `Good.send`, `Good.pass`, `Good.close`, `Good.undo`, `Good.forget`, and `wp_advance` and `wp_balance` for the two parts of an iteration; a node that has passed over all its arcs keeps this property |
+| Lemma 1, statement 1°: after an iteration, no node has an excess in the levels from the balanced one on | the field `visited` of `Balancing` |
+| Lemma 1, statement 3°: the arcs in the list of a node, except perhaps the first one, have no flow | not needed |
+| Lemma 2: only additions of the last iteration that reached the level are undone | a variant: only additions made since the node was last seen without an excess are undone (the field `excess_le` of `Good`, and `Good.exists_fresh`) |
 | Theorem: each node is balanced at most once | `Balancing.node`, `wp_balance` |
 | Lemma 3: an arc is saturated by an addition at most once, and a node makes at most one addition that does not saturate an arc in an iteration | `State.saved`, `wp_tryArc`, `wp_sendExcess` |
 
 The article states its lemmas without proofs. The proofs here rest on two invariants. An arc that its tail
 has passed over is saturated or closed, and a closed node has passed over all its arcs, so that a path of
 unsaturated arcs from a closed node, or from the source, only meets closed nodes and does not reach the
-sink. For Lemma 2, the additions of a node are forgotten when it is seen without excess, after those of the
-next level, and what the other nodes received since then from a node, with its excess, is at most what it
-received since then. So a node with an excess can return all of it by undoing these additions, and none of
+sink. For Lemma 2, the state of the proof has the list of the additions made to a node since it was last seen
+without an excess, which the program does not keep: its lists have all the additions, as in the source. What
+the other nodes received since then from a node, with its excess, is at most what it received since then. So a node with an excess can return all of it by undoing these additions, and none of
 them comes from a node that was balanced before, because a balanced node sends nothing.
 
 For the time, each node costs a constant in each part of an iteration, there are at most `k + 1`

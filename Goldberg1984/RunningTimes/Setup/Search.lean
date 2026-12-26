@@ -107,8 +107,13 @@ theorem exists_search_from_zero (hQ : FindsMinimumCut Q M) :
     rw [← hW] at this
     simpa using this
 
-/-- The search with weights `a` of the nodes and `b = 1`, which starts with `l = a_0`, `u = W + A`
-and `M = W + 4 A`. -/
+/-- The search with weights `a` of the nodes and `b = 1`, which starts with `V₁ = {0}`, `l = a_0`,
+`u = W + A` and `M = W + 4 A`, for the sum `W` of the weights of the edges and the sum `A` of the
+absolute values of the weights `a`.
+
+Departure from the paper: with weights on the nodes, `D` need not be in the first interval `[0, W]`
+of Section 5. It is between the density `a_0` of the vertex `0` and `W + A`. The paper asks only for
+an `m'` with which the capacities are nonnegative. -/
 theorem exists_search_from_vertex (hQ : FindsMinimumCut Q M) :
     ∃ (P : Program) (C : ℕ), ∀ (n : ℕ) (G : SimpleGraph (Fin n)) (w : Sym2 (Fin n) → ℝ)
       (a : Fin n → ℝ) (W A δ : ℝ) (k : ℕ) (s : Memory) (h0 : 0 < n),
@@ -149,7 +154,10 @@ theorem exists_search_from_vertex (hQ : FindsMinimumCut Q M) :
 /-! ### Megiddo's search -/
 
 /-- Megiddo's search, which starts with the density `a_0 / b_0` of the vertex `0` and with the
-number `(W + A) R + 1`, for the sum `R` of the inverses of the weights `b`. -/
+number `(W + A) R + 1`, for the sum `R` of the inverses of the weights `b`.
+
+Departure from the paper: the first interval is `[-∞, ∞]` there, and contains guesses with negative
+capacities. This one contains `D`, and its guesses give nonnegative capacities. -/
 theorem exists_real_search (hQ : FindsMaximalMinimumCut Q M p) (hA : Q.IsAdditive) :
     ∃ (P : Program) (C : ℕ), ∀ (n : ℕ) (G : SimpleGraph (Fin n)) (w : Sym2 (Fin n) → ℝ)
       (a b : Fin n → ℝ) (s : Memory), 0 < n → (∀ e ∈ G.edgeSet, 0 ≤ w e) → (∀ i, 0 < b i) →

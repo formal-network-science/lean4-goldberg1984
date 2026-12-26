@@ -105,16 +105,15 @@ theorem theorem2 [Finite V] {G' : G.Subgraph} (h : G'.verts.Nonempty)
 
 /-- **Section 3** (`sec3:invariant`). "During the execution of the algorithm, `V₁` contains vertices
 of a subgraph of `G` with density greater than or equal to `l`", as soon as it is not empty; it is
-empty only while `l = 0`. And `D` stays between `l` and `u`. -/
+empty only while `l = 0`. And `D` stays between `l` and `u`, by Theorem 1. -/
 theorem algorithm_invariant [Finite V] [Nonempty V] {l u : ℝ}
     (h : Relation.ReflTransGen (Step (network G) (1 / (Nat.card V * (Nat.card V - 1))))
       (0, G.edgeSet.ncard, ∅) (l, u, V₁)) :
     ((l = 0 ∧ V₁ = ∅) ∨ (V₁.Nonempty ∧ l ≤ density (induced G V₁))) ∧
       l ≤ maximum (density (G := G)) ∧ maximum (density (G := G)) ≤ u := by
   have hD := maximum_density_mem_Icc G
-  rw [density_eq_generalDensity] at hD ⊢
-  have key := invariant (fun _ _ => zero_le_one) (fun _ => one_pos) hD.1 hD.2 h
-  exact key
+  exact invariant (fun hS hV => le_density_of_isMinimumCut hS hV) (fun hS => theorem1 hS) hD.1
+    hD.2 h
 
 /-- **Section 2** (`sec2:guess`). "Our guess `g` will always be nonnegative": the algorithm keeps
 `0 ≤ l`, its next guess `(u + l) / 2` is nonnegative, and the network of that guess has nonnegative
@@ -156,8 +155,9 @@ theorem algorithm_terminates [Finite V] (G : SimpleGraph V) (hn : 2 ≤ Nat.card
 graph with an edge.
 
 Departure from the paper: the paper does not consider that `V₁` could still be empty at the end,
-when no guess was raised. Then `l = 0`, so that every subgraph has a density less than `1 / (n (n -
-1))`, but the density of `G` is `m / n`, which is at least `1 / n` because `G` has an edge. -/
+when no guess was raised. Then `l = 0`, so that every subgraph has a density less than
+`1 / (n (n - 1))`, but the density of `G` is `m / n`, which is at least `1 / n` because `G` has an
+edge. -/
 theorem algorithm_isMaximum [Finite V] (hG : G.edgeSet.Nonempty) (h : Algorithm G i V₁) :
     IsMaximum density (induced G V₁) := by
   have hn := two_le_card_of_edge hG

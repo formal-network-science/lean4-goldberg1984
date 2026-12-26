@@ -345,7 +345,11 @@ theorem innerNodes_eq_empty_iff (hS : (guessNetwork G w a b M g).IsCut S) :
     exact innerNodes_source
 
 /-- **Section 5** (`sec5:remark.weighted`). The remark to Theorem 1, for all the weights: for a
-minimum cut with a maximal `S`, `V₁ ≠ ∅` if and only if `g ≤ D`. -/
+minimum cut with a maximal `S`, `V₁ ≠ ∅` if and only if `g ≤ D`.
+
+The paper gives no argument. If `V₁ = ∅` for a minimum cut and `g ≤ D`, the cut of a subgraph of
+maximum density has at most the capacity `M |V|` of this cut, so that it is a minimum cut too, and
+its set `S` contains more nodes. -/
 theorem innerNodes_nonempty_iff_of_maximal [Finite V] [Nonempty V]
     (hw : ∀ e ∈ G.edgeSet, 0 ≤ w e) (hb : ∀ i, 0 < b i)
     (hS : Maximal (guessNetwork G w a b M g).IsMinimumCut S) :
@@ -433,14 +437,17 @@ theorem Search.exists_reflTransGen {𝒩 : ℝ → Network (Node V)} (h : Search
   exact this i le_rfl
 
 /-- The invariant of the loop: `V₁` keeps its first value while `l` does, and afterwards it is
-nonempty and induces a subgraph of density at least `l`; and `D` is between `l` and `u`. -/
-theorem invariant [Finite V] [Nonempty V] (hw : ∀ e ∈ G.edgeSet, 0 ≤ w e) (hb : ∀ i, 0 < b i)
-    (hl : l ≤ maximum (generalDensity (G := G) w a b))
-    (hu : maximum (generalDensity (G := G) w a b) ≤ u) {l' u' : ℝ}
+nonempty and induces a subgraph of density at least `l`; and `D` is between `l` and `u`. It holds
+for every density `d` with Theorem 1 (`thm1`) and with what its proof shows more (`first`). -/
+theorem invariant {d : G.Subgraph → ℝ}
+    (first : ∀ {g : ℝ} {S : Set (Node V)}, (guessNetwork G w a b M g).IsMinimumCut S →
+      (innerNodes S).Nonempty → g ≤ d (induced G (innerNodes S)))
+    (thm1 : ∀ {g : ℝ} {S : Set (Node V)}, (guessNetwork G w a b M g).IsMinimumCut S →
+      ((innerNodes S).Nonempty → g ≤ maximum d) ∧ (innerNodes S = ∅ → maximum d ≤ g))
+    (hl : l ≤ maximum d) (hu : maximum d ≤ u) {l' u' : ℝ}
     (h : Relation.ReflTransGen (Step (guessNetwork G w a b M) δ) (l, u, V₀) (l', u', V₁)) :
-    ((l' = l ∧ V₁ = V₀) ∨ (V₁.Nonempty ∧ l' ≤ generalDensity w a b (induced G V₁))) ∧
-      l' ≤ maximum (generalDensity (G := G) w a b) ∧
-        maximum (generalDensity (G := G) w a b) ≤ u' := by
+    ((l' = l ∧ V₁ = V₀) ∨ (V₁.Nonempty ∧ l' ≤ d (induced G V₁))) ∧
+      l' ≤ maximum d ∧ maximum d ≤ u' := by
   generalize hy : ((l', u', V₁) : ℝ × ℝ × Set V) = y at h
   induction h generalizing l' u' V₁ with
   | refl =>
@@ -451,14 +458,12 @@ theorem invariant [Finite V] [Nonempty V] (hw : ∀ e ∈ G.edgeSet, 0 ≤ w e) 
     | lower large cut eq =>
       obtain ⟨rfl, rfl, rfl⟩ := by simpa only [Prod.mk.injEq] using hy
       obtain ⟨h1, h2, -⟩ := ih rfl
-      exact ⟨h1, h2, maximum_le fun H hH => generalDensity_le_of_isMinimumCut hw hb cut
-        ((innerNodes_eq_empty_iff cut.1).2 eq) hH⟩
+      exact ⟨h1, h2, (thm1 cut).2 ((innerNodes_eq_empty_iff cut.1).2 eq)⟩
     | raise large cut ne =>
       obtain ⟨rfl, rfl, rfl⟩ := by simpa only [Prod.mk.injEq] using hy
       obtain ⟨-, -, h3⟩ := ih rfl
       have hV := Set.ne_empty_iff_nonempty.1 fun h => ne ((innerNodes_eq_empty_iff cut.1).1 h)
-      have h1 := le_generalDensity_of_isMinimumCut hb cut hV
-      exact ⟨.inr ⟨hV, h1⟩, h1.trans (le_maximum _ hV), h3⟩
+      exact ⟨.inr ⟨hV, first cut hV⟩, (thm1 cut).1 hV, h3⟩
 
 /-- The algorithm terminates, whatever minimum cuts it finds. -/
 theorem exists_search [Finite V] {𝒩 : ℝ → Network (Node V)}
@@ -522,27 +527,5 @@ theorem Search.of_start {𝒩 : ℝ → Network (Node V)} (h : Search 𝒩 δ i 
   | lower large cut eq _ ih =>
     exact ih.imp (.lower large cut eq) fun h => ⟨h.1, .lower large cut eq h.2⟩
   | raise large cut ne rest _ => exact .inl (.raise large cut ne rest)
-
-/-- The algorithm returns a subgraph of maximum density, if it starts with an interval that contains
-`D`, and different densities differ by `δ` at least. -/
-theorem Search.isMaximum [Finite V] [Nonempty V] (hw : ∀ e ∈ G.edgeSet, 0 ≤ w e)
-    (hb : ∀ i, 0 < b i) (h : Search (guessNetwork G w a b M) δ i l u V₀ V₁)
-    (hl : l ≤ maximum (generalDensity (G := G) w a b))
-    (hu : maximum (generalDensity (G := G) w a b) ≤ u)
-    (hδ : ∀ H H' : G.Subgraph, H.verts.Nonempty → H'.verts.Nonempty →
-      generalDensity w a b H < generalDensity w a b H' →
-        generalDensity w a b H + δ ≤ generalDensity w a b H')
-    (h₀ : (V₀.Nonempty ∧ l ≤ generalDensity w a b (induced G V₀)) ∨
-      l + δ ≤ maximum (generalDensity (G := G) w a b)) :
-    IsMaximum (generalDensity w a b) (induced G V₁) := by
-  obtain ⟨l', u', hlu, hsteps⟩ := h.exists_reflTransGen
-  obtain ⟨h1, -, h3⟩ := invariant hw hb hl hu hsteps
-  have h4 : V₁.Nonempty ∧ l' ≤ generalDensity w a b (induced G V₁) := by
-    rcases h1 with ⟨rfl, rfl⟩ | h1
-    · exact h₀.elim id fun h₀ => by linarith
-    · exact h1
-  refine ⟨h4.1, fun H hH => ?_⟩
-  by_contra! h5
-  linarith [hδ _ _ h4.1 hH h5, le_maximum (generalDensity w a b) hH, h4.2]
 
 end Goldberg1984

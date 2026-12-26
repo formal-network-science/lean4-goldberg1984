@@ -1,7 +1,7 @@
 module
 
 public import Goldberg1984.External.Megiddo1979.Comparison
-public import Goldberg1984.Programs.Load.Loops
+public import Goldberg1984.Programs.Marks
 public import Goldberg1984.Programs.Parametric.Guess
 
 /-! # The decision on a guess
@@ -19,59 +19,9 @@ open External.Megiddo1979
 variable {L Q : Program} {M p : ℕ → ℕ → ℕ} {C n : ℕ} {G : SimpleGraph (Fin n)}
   {w : Sym2 (Fin n) → ℝ} {a b : Fin n → ℝ} {B : ℝ} {s : Memory}
 
-/-- `o := 1` if a vertex of the graph is marked in `q.S`, and `o := 0` otherwise. -/
-def findVertex : Program :=
-  "o" ≔ 𝟎 ;; .forLt "r.i" "n" (.cond ("q.S"⟪"r.i"⟫ =ₙ 𝟏) ("o" ≔ 𝟏) .skip)
-
-/-- `S := V₁`, for the set `V₁` of the vertices that `q.S` marks. -/
-def copyVertices : Program := .forLt "r.i" "n" ("S"⟦"r.i"⟧ ≔ "q.S"⟪"r.i"⟫)
-
-theorem findVertex_within (s : Memory) (n : ℕ) (hn : s.nat "n" = n) :
-    Within findVertex s (4 * n + 3) fun s' =>
-      s'.nat "o" = 1 ↔ (markedVertices s n).Nonempty := by
-  have h1 : Within ("o" ≔ 𝟎) s 1 fun s' => s' = s.setNat "o" 0 := Within.setNat rfl
-  refine (h1.seq (T' := (2 + 2) * n + 2) fun s₁ hs₁ _ => ?_).mono (by omega) fun _ h => h
-  subst hs₁
-  refine (Within.forLt_frame (c := 2)
-    (fun j s' => s'.nat "o" = 1 ↔ ∃ i < j, s.natArray "q.S" i = 1) (by simp) (by simpa using hn)
-    (by simp [Program.natWrites]) (by simp [Program.natWrites]) (by simp) ?_).mono le_rfl ?_
-  · intro j s' _ hi hf hI
-    have hS : s'.natArray "q.S" = s.natArray "q.S" := by
-      rw [hf.natArray _ (by simp [Program.forLt, Program.natArrayWrites])]
-      simp
-    refine Within.cond (T := 1) (fun hb => Within.setNat ?_) fun hb => ?_
-    · simp only [Test.Holds, NatExpr.eval, hi, hS] at hb
-      simp only [Memory.nat_setNat, String.reduceEq, reduceIte, NatExpr.eval]
-      exact iff_of_true trivial ⟨j, j.lt_succ_self, by omega⟩
-    · simp only [Test.Holds, NatExpr.eval, hi, hS] at hb
-      refine Within.of_wp (wp_skip.2 ⟨le_rfl, ?_⟩)
-      simp only [Memory.nat_setNat, String.reduceEq, reduceIte]
-      rw [hI, Nat.exists_lt_succ_right]
-      exact ⟨.inl, fun h => h.resolve_right (by omega)⟩
-  · rintro s' ⟨hI, _⟩
-    rw [hI]
-    exact ⟨fun ⟨i, hi, h⟩ => ⟨⟨i, hi⟩, h⟩, fun ⟨i, h⟩ => ⟨i, i.2, h⟩⟩
-
-theorem copyVertices_within (s : Memory) (n : ℕ) (hn : s.nat "n" = n) :
-    Within copyVertices s (3 * n + 2) fun s' => s'.marked n = markedVertices s n := by
-  refine (Within.forLt_frame (c := 1)
-    (fun j s' => ∀ i < j, s'.natArray "S" i = s.natArray "q.S" i) (by simp) hn
-    (by simp [Program.natWrites]) (by simp [Program.natWrites]) (by simp) ?_).mono le_rfl ?_
-  · intro j s' _ hi hf hI
-    have hS : s'.natArray "q.S" = s.natArray "q.S" :=
-      hf.natArray _ (by simp [Program.forLt, Program.natArrayWrites])
-    refine Within.of_wp (wp_setNatArray.2 ⟨le_rfl, fun i hij => ?_⟩)
-    simp only [Memory.natArray_setNat, Memory.natArray_setNatArray, reduceIte, NatExpr.eval, hi, hS,
-      Function.update_apply]
-    split_ifs with h
-    · rw [h]
-    · exact hI i (by omega)
-  · rintro s' ⟨hI, _⟩
-    ext i
-    simp only [Memory.marked, markedVertices, Set.mem_ofPred_eq, hI i i.2]
-
-/-- The program that decides whether the number in the register `z.g` is at most `D`. -/
-def oracle (L Q : Program) : Program := "g" ≔ᵣ "z.g" ;; guess L Q ;; findVertex
+/-- The program that decides whether the number in the register `z.g` is at most `D`: it leaves the
+answer in the register `o`. -/
+def oracle (L Q : Program) : Program := "g" ≔ᵣ "z.g" ;; guess L Q ;; findMark "o"
 
 /-- The names that the decision writes. -/
 def oracleNames : Set String := named "q." ∪ {"g", "o", "r.i"}
@@ -79,7 +29,7 @@ def oracleNames : Set String := named "q." ∪ {"g", "o", "r.i"}
 theorem oracle_writesIn (hL : Loads L C) (Q : Program) : (oracle L Q).WritesIn oracleNames := by
   have h := guess_writesIn hL Q
   constructor <;> intro x hx <;>
-    simp only [oracle, findVertex, Program.forLt, Program.natWrites, Program.natArrayWrites,
+    simp only [oracle, findMark, Program.forLt, Program.natWrites, Program.natArrayWrites,
       Program.realWrites, Program.realArrayWrites, List.mem_append, List.mem_cons,
       List.not_mem_nil, or_false, false_or] at hx
   · rcases hx with hx | rfl | rfl | rfl | rfl
@@ -138,9 +88,13 @@ theorem oracle_within (hL : Loads L C) (hQ : FindsMaximalMinimumCut Q M p) (hn :
     refine (guess_within hL hQ hn hs₁ (by simp) hp).wp (by omega) ?_
     rintro s₂ k ⟨⟨S, hS, hi⟩, ha⟩ - hk
     have hs₂ := ha.holdsProblem_named hs₁
-    refine (findVertex_within s₂ n hs₂.graph.nodes).wp (by omega) fun s' _ ho _ _ => ?_
-    rw [ho, ← hi]
-    exact innerNodes_nonempty_iff_of_maximal hw hb hS
+    have hn₂ : s₂.nat "n" = n := hs₂.graph.nodes
+    refine (findMark_within (f := "o") (by simp) (by simp) s₂).wp (by omega) fun s' _ ho _ _ => ?_
+    rw [← innerNodes_nonempty_iff_of_maximal hw hb hS, hi]
+    rw [hn₂] at ho
+    rcases ho with ⟨h0, h⟩ | ⟨h1, i, hi, h⟩
+    · exact iff_of_false (by omega) fun ⟨i, hi⟩ => h i i.2 hi
+    · exact iff_of_true h1 ⟨⟨i, hi⟩, h⟩
   refine (within_agreeOff key (oracle_writesIn hL Q)).mono le_rfl fun s' h => ⟨?_, ?_, h.1⟩
   · exact holdsProblem_of_oracleNames h.2 hs
   · exact h.2.mono fun x hx hx' => simulationNames_disjoint_oracleNames hx' hx

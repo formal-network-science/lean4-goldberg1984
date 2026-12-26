@@ -170,7 +170,8 @@ registers and arrays of natural numbers, which can be addresses, and registers a
 numbers. A program can copy, compare, and address indirectly. On natural numbers it can only add or
 subtract one, so that the numbers it computes exceed those of the input by at most the number of
 steps, times a constant that depends on the program. The arithmetic operations on real numbers have
-unit cost whatever the size of the numbers, as the paper supposes for the capacities. -/
+unit cost whatever the size of the numbers: the paper does not say which operations it counts, and
+its bounds hold for these. -/
 
 section Machine
 

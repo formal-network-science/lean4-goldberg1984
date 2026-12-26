@@ -5,8 +5,10 @@ public import Goldberg1984.External.Karzanov1974.BlockingFlow
 
 /-! # Karzanov's algorithm
 
-A minimum cut in `O(v³)` steps. The program uses only additions and comparisons of capacities, and
-finds a maximal `S`. -/
+A minimum cut in `O(v³)` steps. The program uses only additions, subtractions and comparisons of
+capacities, and finds a maximal `S`. The article of Karzanov finds a maximum flow in `O(v³)` steps.
+The minimum cut and its maximal set `S`, which the paper takes from this flow, come from the search
+of `External.Dinitz1970.exists_minimumCut_program`. -/
 
 @[expose] public section
 
@@ -14,8 +16,8 @@ namespace External.Karzanov1974
 
 open Goldberg1984
 
-/-- **Section 4** (`cited:karzanov`). Karzanov 1974: a minimum capacity cut in a network with `v`
-vertices in `O(v³)` steps. -/
+/-- **Section 4** (`cited:karzanov`). By Karzanov 1974, a minimum capacity cut in a network with `v`
+vertices in `O(v³)` steps. The article has the maximum flow, and the cut is supplied here. -/
 theorem exists_minimumCut_program : ∃ (Q : Program) (C : ℕ), Q.IsAdditive ∧
     FindsMaximalMinimumCut Q (fun v _ => C * v ^ 3) (fun v _ => C * v ^ 3) := by
   obtain ⟨B, C, hA, hB⟩ := exists_blockingFlow_program

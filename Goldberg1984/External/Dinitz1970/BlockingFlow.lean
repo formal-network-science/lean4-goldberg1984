@@ -6,12 +6,19 @@ public import Mathlib.Logic.Relation
 
 /-! # Blocking flows in the layered network of the shortest paths
 
-The algorithm of Dinitz (1970), in the form that Karzanov (1974) gives it, finds a maximum flow in
-phases. Each phase looks at the *residual network*, takes its arcs on the shortest paths from the
-source, and finds a *blocking flow* in this layered network: one that saturates an arc of each of its
-paths from the source to the sink. This file has the residual network and its place in the memory of
-the machine, and says what a program that finds a blocking flow does. The names of the phases have
-the prefix `d.`, and a program for a blocking flow assigns only names with the prefix `b.`. -/
+The algorithm of Dinitz (1970) finds a maximum flow in phases, one for each distance from the source
+to the sink in the *residual network*. As in Karzanov (1974), a phase here finds one *blocking flow*
+in a layered network: a flow that saturates an arc of each of its paths from the source to the sink.
+This file has the residual network and its place in the memory of the machine, and says what a
+program that finds a blocking flow does. The names of the phases have the prefix `d.`, and a program
+for a blocking flow assigns only names with the prefix `b.`.
+
+Departure from Dinitz and Karzanov: the layered network has the arcs of all the shortest paths from
+the source, up to the level of the sink, and so has dead ends, nodes from which it has no path to
+the sink. In both articles it has only the arcs of the shortest paths from the source to the sink.
+The one here needs one search instead of two. It is the layered network of Even and Itai, by the
+account of Dinitz ("Dinitz' algorithm: the original version and Even's version", 2006, Section 3).
+-/
 
 @[expose] public section
 

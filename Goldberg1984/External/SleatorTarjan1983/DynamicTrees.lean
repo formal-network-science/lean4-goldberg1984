@@ -9,7 +9,11 @@ A forest of rooted trees on the nodes `0, …, k - 1`, where each node that is n
 the cost of the edge to its parent, with operations that take `O(log k)` amortized time. This file
 says what the operations do and what they cost. The programs of the operations read and assign the
 registers `b.x.v` and `b.x.w` (nodes), `b.x.c` (a cost) and `b.x.k` (the number of nodes), and names
-with the prefix `b.y.`. -/
+with the prefix `b.y.`.
+
+The operations are those that the network flow algorithm of the article uses. `min` and `add` are
+its `mincost` and `update`; `min` also gives the least cost, and `cut` does not give the cost of the
+edge that it removes. Its operations `parent` and `evert` are left out. -/
 
 @[expose] public section
 
@@ -45,7 +49,7 @@ def cut (F : Forest) (v : ℕ) : Forest where
   parent := Function.update F.parent v none
   cost := F.cost
 
-/-- The forest after `addcost(v, c)`: `c` is added to the costs on the path `l` from `v` to its
+/-- The forest after `update(v, c)`: `c` is added to the costs on the path `l` from `v` to its
 root. -/
 noncomputable def add (F : Forest) (l : List ℕ) (c : ℝ) : Forest where
   parent := F.parent

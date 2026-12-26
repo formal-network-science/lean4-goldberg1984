@@ -101,7 +101,8 @@ theorem algorithm_iterations {V : Type*} [Finite V] {G : SimpleGraph V} {i : ℕ
 
 /-! ### Section 4 -/
 
-/-- Karzanov 1974: a minimum capacity cut in a network with `v` vertices in `O(v³)` steps. -/
+/-- By Karzanov 1974, a minimum capacity cut in a network with `v` vertices in `O(v³)` steps. The
+article has the maximum flow, and the cut is supplied here. -/
 theorem karzanov_minimumCut : ∃ (Q : Program) (C : ℕ), Q.IsAdditive ∧
     FindsMaximalMinimumCut Q (fun v _ => C * v ^ 3) (fun v _ => C * v ^ 3) :=
   External.Karzanov1974.exists_minimumCut_program
@@ -183,8 +184,9 @@ theorem rational_weights_karzanov :
 
 /-- The algorithm for real weights, with Megiddo's technique. The program for the minimum cut uses
 only additions and comparisons, and finds a maximal `S`. When it takes `M` steps, of which `p` are
-comparisons, the algorithm takes `O(p M)` steps: `O(p (p + q))` for `p` comparisons and `q`
-additions. -/
+comparisons, the algorithm takes `O(p M)` steps. The paper has `O(p (p + q))` for `p` comparisons
+and `q` additions, and supposes that the program runs in time `O(p + q)`. Here `M` counts every
+step, also those that are neither. -/
 theorem real_weights {Q : Program} {M p : ℕ → ℕ → ℕ} (hQ : FindsMaximalMinimumCut Q M p)
     (hA : Q.IsAdditive) :
     ∃ (P : Program) (C : ℕ), ∀ (n : ℕ) (G : SimpleGraph (Fin n)) (w : Sym2 (Fin n) → ℝ), 1 ≤ n →
@@ -222,8 +224,8 @@ theorem nodeWeighted_rational {Q : Program} {M : ℕ → ℕ → ℕ} (hQ : Find
                     fun i => (p' i / q' i : ℝ)) (induced G (s'.marked n)) :=
   Goldberg1984.nodeWeighted_rational hQ
 
-/-- The first density with rational weights, with Karzanov's algorithm: the time is `O(l n³) ≤
-O(l⁴)`, as in Section 5. -/
+/-- The first density with rational weights, with Karzanov's algorithm: the time is
+`O(l n³) ≤ O(l⁴)`, as in Section 5. -/
 theorem nodeWeighted_rational_karzanov :
     ∃ (P : Program) (C : ℕ), ∀ (n : ℕ) (G : SimpleGraph (Fin n)) (p q : Sym2 (Fin n) → ℕ)
       (p' : Fin n → ℤ) (q' : Fin n → ℕ) (l : ℕ),
@@ -278,9 +280,9 @@ theorem ratio_rational {Q : Program} {M : ℕ → ℕ → ℕ} (hQ : FindsMinimu
                     fun i => (p' i / q' i : ℝ)) (induced G (s'.marked n)) :=
   Goldberg1984.ratio_rational hQ
 
-/-- The second density with rational weights, with Karzanov's algorithm: the time is `O(l n³) ≤
-O(l⁴)`, as in Section 5. The weights of the nodes are positive, a condition that the paper leaves
-out. -/
+/-- The second density with rational weights, with Karzanov's algorithm: the time is
+`O(l n³) ≤ O(l⁴)`, as in Section 5. The weights of the nodes are positive, a condition that the
+paper leaves out. -/
 theorem ratio_rational_karzanov :
     ∃ (P : Program) (C : ℕ), ∀ (n : ℕ) (G : SimpleGraph (Fin n)) (p q : Sym2 (Fin n) → ℕ)
       (p' q' : Fin n → ℕ) (l : ℕ),

@@ -1,0 +1,8 @@
+# label	difference	reason
+# The differences between the routes of the paper's proofs (paper_routes.tsv) and of the formal ones
+# that scripts/route_check.py reports, each with its reason. "*" stands for every result.
+#
+sec3:invariant	+sec3:interval	That `D` is between `l` and `u` holds at the start because `D` lies between `0` and `m`, which the paper says on p. 4 and does not cite for the invariant.
+thm:3	+sec3:terminates	The proof of Theorem 3 counts the executions of the loop. The formal proof counts them for a run of the algorithm, and so uses that there is one.
+sec5:rational	+thm:3.dominating	That the minimum cut is the dominating step is said in the proof of Theorem 3. Section 5 uses it for the total running time without a reference.
+sec5:real	+thm:3.dominating	The same as for `sec5:rational`: the steps besides the minimum cuts are at most in proportion to them.

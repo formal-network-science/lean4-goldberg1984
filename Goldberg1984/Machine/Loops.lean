@@ -4,8 +4,8 @@ public import Goldberg1984.Machine.Notation
 
 /-! # The rule of the loop `forLt`
 
-Adapted from lean4-nagamochi1992 (<https://github.com/formal-network-science/lean4-nagamochi1992>, commit 8b0d817,
-Apache-2.0). -/
+Adapted from lean4-nagamochi1992 (<https://github.com/formal-network-science/lean4-nagamochi1992>,
+commit 8b0d817, Apache-2.0). -/
 
 @[expose] public section
 

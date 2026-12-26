@@ -184,9 +184,16 @@ theorem IsBlockingFlow.level_le (hR : R.Valid) (hf : R.IsBlockingFlow lv f) (hlv
     · exact (hlv.le x hx).trans (heq.symm.trans h).le
 
 /-- A blocking flow of the layered network increases the distance from the source to the sink in the
-residual network. The argument is that of Dinitz's lemma, which is about the flow along one shortest
-path: the arcs that the flow adds to the residual network are opposite to arcs of the layered
-network, so that a path of the same length does not use them. -/
+residual network.
+
+Departure from Dinitz 1970: the lemma of the article is about the flow along one shortest path,
+whose new arcs can only be in paths with two more arcs at least. For a whole blocking flow, the
+argument here follows the levels of the network before the flow, as Dinitz does in the account of
+2006 (Section 2.3, Proposition 1), where the statement for a blocking flow is that of Even and Itai
+(Section 3). Along an arc of the new residual network, the old level increases by at most one, and
+it decreases along an arc that the flow added, which is opposite to one of the layered network. So a
+path of the old length would only have old arcs, and be a path of the layered network without a
+saturated arc. -/
 theorem IsBlockingFlow.level_sink_lt (hR : R.Valid) (hf : R.IsBlockingFlow lv f)
     (hlv : R.IsLevel lv) (hk : lv R.sink < R.k) (hlv' : (R.augment f).IsLevel lv') :
     lv R.sink < lv' R.sink := by

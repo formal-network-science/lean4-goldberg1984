@@ -33,9 +33,9 @@ theorem exists_isProper [Finite V] (hw : ∀ e ∈ G.edgeSet, 0 ≤ w e) (a : V 
 
 /-- **Section 6** (`sec6:capacity.sum`). The computation of the capacity of a cut: it is the sum of
 `c_sj` over `j ∈ V₂`, of `c_it` over `i ∈ V₁`, and of `c_ij` over `i ∈ V₁` and `j ∈ V₂`, which is
-`m' |V₂| + (m' |V₁| + 2 g |V₁| - ∑ d_i - 2 ∑ v_i) + ∑ w_ij`, or `m' |V| + |V₁| 2 (g - ((∑ d_i - ∑
-w_ij) / (2 |V₁|) + ∑ v_i / |V₁|))`. The sums of `d_i` and `v_i` are over `i ∈ V₁`, and that of
-`w_ij` is over the edges between `V₁` and `V₂`. -/
+`m' |V₂| + (m' |V₁| + 2 g |V₁| - ∑ d_i - 2 ∑ v_i) + ∑ w_ij`, or
+`m' |V| + |V₁| 2 (g - ((∑ d_i - ∑ w_ij) / (2 |V₁|) + ∑ v_i / |V₁|))`. The sums of `d_i` and `v_i`
+are over `i ∈ V₁`, and that of `w_ij` is over the edges between `V₁` and `V₂`. -/
 theorem nodeWeighted_cutCapacity_sum [Finite V]
     (hS : (guessNetwork G w v (fun _ => 1) M g).IsCut S) :
     (guessNetwork G w v (fun _ => 1) M g).cutCapacity S =
@@ -145,7 +145,11 @@ theorem nodeWeighted_theorem2 [Finite V] (hw : ∀ e ∈ G.edgeSet, ∃ z : ℤ,
 
 /-- **Section 6** (`sec6:algorithm`). The algorithm for the first density, with integer weights: it
 returns a maximum density subgraph, when it starts with an interval that contains `D`, and with a
-set `V₁` whose density is at least `l`. -/
+set `V₁` whose density is at least `l`.
+
+Departure from the paper: the paper says that "all the above results go through", but `D` can be
+outside the first interval `[0, W]` of Section 5 (`nodeWeighted_start`), so that the search needs
+another one, and with it a first value of `V₁`. -/
 theorem nodeWeighted_algorithm_isMaximum [Finite V]
     (hw : ∀ e ∈ G.edgeSet, ∃ z : ℕ, w e = z) (hv : ∀ i, ∃ z : ℤ, v i = z)
     (hV₀ : V₀.Nonempty) (hl : l ≤ nodeWeightedDensity w v (induced G V₀))
@@ -192,8 +196,8 @@ theorem nodeWeighted_start [Finite V] [Nonempty V] (w : Sym2 V → ℝ) (c : ℝ
 The weights of the nodes are positive: the paper leaves out this condition, without which the
 density need not be defined. -/
 
-/-- **Section 6** (`sec6:ratio.capacity`). The capacity of a cut for the second density: `m' |V| + 2
-v(V₁) (g - D₁)`. The paper leaves out the condition `0 < v i`. -/
+/-- **Section 6** (`sec6:ratio.capacity`). The capacity of a cut for the second density:
+`m' |V| + 2 v(V₁) (g - D₁)`. The paper leaves out the condition `0 < v i`. -/
 theorem ratio_cutCapacity [Finite V] (hv : ∀ i, 0 < v i)
     (hS : (guessNetwork G w (fun _ => 0) v M g).IsCut S) (hV : (innerNodes S).Nonempty) :
     (guessNetwork G w (fun _ => 0) v M g).cutCapacity S = M * Nat.card V +
@@ -215,7 +219,11 @@ theorem ratio_theorem1 [Finite V] [Nonempty V] (hw : ∀ e ∈ G.edgeSet, 0 ≤ 
 
 /-- **Section 6** (`sec6:ratio.theorem2`). Theorem 2 for the second density, with integer weights:
 the total weight `B` of the nodes takes the place of their number. The paper leaves out the
-condition `0 < v i`. -/
+condition `0 < v i`.
+
+Departure from the paper: the paper changes only the capacities. The precision must change too,
+because the possible values of the density have denominators up to `B`, and not up to `n`
+(`ratio_precision`). -/
 theorem ratio_theorem2 [Finite V] (hw : ∀ e ∈ G.edgeSet, ∃ z : ℤ, w e = z)
     (hv : ∀ i, ∃ z : ℕ, 0 < z ∧ v i = z) {G' : G.Subgraph} (h : G'.verts.Nonempty)
     (h' : ¬ ∃ H : G.Subgraph, H.verts.Nonempty ∧
@@ -235,7 +243,10 @@ theorem ratio_theorem2 [Finite V] (hw : ∀ e ∈ G.edgeSet, ∃ z : ℤ, w e = 
 
 /-- **Section 6** (`sec6:ratio.algorithm`). The algorithm for the second density, with integer
 weights: it returns a maximum density subgraph when it stops at the precision `1 / (B (B - 1))`, for
-the total weight `B` of the nodes. The paper leaves out the condition `0 < v i`. -/
+the total weight `B` of the nodes. The paper leaves out the condition `0 < v i`.
+
+Departure from the paper: the precision is that of `ratio_theorem2`, not the `1 / (n (n - 1))` of
+Section 3. -/
 theorem ratio_algorithm_isMaximum [Finite V]
     (hw : ∀ e ∈ G.edgeSet, ∃ z : ℕ, w e = z) (hv : ∀ i, ∃ z : ℕ, 0 < z ∧ v i = z)
     (hV₀ : V₀.Nonempty) (hl : l ≤ ratioDensity w v (induced G V₀))
@@ -260,6 +271,20 @@ theorem ratio_algorithm_isMaximum [Finite V]
   have stop := fun (H : G.Subgraph) (hH : H.verts.Nonempty) => ratio_theorem2 hw' hv hH
   rw [ratioDensity_eq_generalDensity] at hl hu hD stop ⊢
   exact isMaximum_of_search hw₀ hv₀ h hD hu (.inl ⟨hV₀, hl⟩) stop
+
+/-- The edge of the complete graph on two vertices. -/
+theorem edgeSet_top_two : (⊤ : SimpleGraph (Fin 2)).edgeSet = {s(0, 1)} := by
+  ext e
+  induction e using Sym2.ind with
+  | _ x y => fin_cases x <;> fin_cases y <;> simp
+
+/-- The two vertices of an edge of weight `c` have the degree `c`. -/
+theorem weightedDegree_top_two (c : ℝ) (i : Fin 2) :
+    weightedDegree (⊤ : SimpleGraph (Fin 2)) (fun _ => c) i = c := by
+  have h : (⊤ : SimpleGraph (Fin 2)).neighborSet i = {i + 1} := by
+    ext x
+    fin_cases i <;> fin_cases x <;> simp
+  rw [weightedDegree, h, finsum_mem_singleton]
 
 /-- **Section 6** (`sec6:ratio.precision`). With the precision `1 / (n (n - 1))` of Section 3, the
 algorithm fails for the second density. For one edge of weight `1` between two nodes of weight `3`,

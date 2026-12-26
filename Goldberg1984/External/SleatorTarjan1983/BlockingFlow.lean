@@ -7,8 +7,10 @@ public import Goldberg1984.External.SleatorTarjan1983.Flow.Search
 /-! # Blocking flows with dynamic trees
 
 Sleator and Tarjan 1983, Section 6: the trees are made of the arcs on which the search for a path to
-the sink currently advances, with their residual capacities as costs, so that an augmentation takes
-one operation, and all of them take `O((k + A) log k)` steps. -/
+the sink currently advances, with their residual capacities as costs. An augmentation takes one
+`mincost` and one `update`, whatever the length of the path, and one more `mincost` and one `cut`
+for each arc that it saturates. In all there are `O(k + A)` operations, in `O((k + A) log k)`
+steps. -/
 
 @[expose] public section
 

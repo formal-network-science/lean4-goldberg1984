@@ -6,9 +6,10 @@ public import Goldberg1984.External.Karzanov1974.Start
 /-! # Karzanov's blocking flow
 
 Karzanov, "Determining the maximal flow in a network by the method of preflows", Soviet Math. Dokl.
-15 (1974), 434-437: a blocking flow of the layered network by a preflow, whose excesses are pushed
-forward level by level and then balanced, from the last level to the first. Each node is balanced
-at most once, and the time is `O(k²)` besides the reading of the arcs. -/
+15 (1974), 434-437: a blocking flow of the layered network by a preflow. Each iteration sends the
+excesses forward level by level, and then balances the nodes with an excess in the last level that
+has some. Each node is balanced at most once, and the time is `O(k²)` besides the reading of the
+arcs. -/
 
 @[expose] public section
 

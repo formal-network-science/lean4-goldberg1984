@@ -10,8 +10,8 @@ network with `n` vertices and `m` edges is found in `O(m log n)` time, and a max
 ## The use in the paper
 
 Section 4 of the paper takes the time `M(v, e) = O(v e log v)` of a minimum cut computation from
-D. D. Sleator's dissertation (Stanford University, 1980), whose algorithm is the one published in the
-article above, and gets a maximum density subgraph in `O(n (n + m) log(n) log(n + m))` time.
+D. D. Sleator's dissertation (Stanford University, 1980). The dissertation was not accessible, and the
+algorithm here is that of the article above. The paper gets a maximum density subgraph in `O(n (n + m) log(n) log(n + m))` time.
 
 `exists_minimumCut_program` in [`MinimumCut.lean`](MinimumCut.lean) says: there is a program that finds
 a minimum cut `(S, T)` with a maximal set `S`, in every network with `v` vertices and `e` arcs, in
@@ -22,7 +22,8 @@ The program only adds, subtracts and compares capacities.
 
 It is stated in [`BlockingFlow.lean`](BlockingFlow.lean) as `exists_blockingFlow_program`, for the
 layered network of a phase of Dinitz's algorithm ([`Dinitz1970`](../Dinitz1970/README.md)) with `k`
-nodes and `A` arcs: `O((k + A) log k)` steps. The forest has at most one arc out of each node, the one
+nodes and `A` arcs: `O((k + A) log k)` steps. The source has it for any acyclic network, in `O(m log n)`
+time (p. 388). The forest has at most one arc out of each node, the one
 on which the search for a path to the sink advances, and the cost of an edge is the unused capacity of
 its arc.
 
@@ -39,8 +40,9 @@ its arc.
 The source leaves the correctness to the reader. The invariant is `SearchInv`: the values
 `capacity - cost` on the edges of the forest and the recorded values on the other arcs are a flow, and an
 arc of the layered network that has been examined is an edge of the forest, or saturated, or leads to a
-dead node, one whose arcs have all been examined without success. At the end the source is such a node,
-so that a path of unsaturated arcs from the source only visits nodes that do not include the sink.
+dead node, one that is not the sink and whose arcs have all been examined and are not in the forest. An
+unsaturated arc of a dead node leads to a dead node. At the end the source is dead, so that a path of
+unsaturated arcs from the source does not reach the sink.
 
 For the time, each arc is examined, joined to the forest and deleted at most once, each node dies at most
 once, and each augmentation deletes an arc. The potential of the search counts what is left of each.
@@ -58,7 +60,8 @@ The program differs from the text of the source in these points:
 [`DynamicTrees.lean`](DynamicTrees.lean) says what the operations do and what they cost, as the
 structure `DynamicTrees`: the programs of the operations, the relation between the memory and the forest
 that it holds, and the amortized times. `exists_blockingFlow_program` holds for every such structure,
-and `nonempty_dynamicTrees` in [`Construction.lean`](Construction.lean) says that there is one.
+and `nonempty_dynamicTrees` in [`Construction.lean`](Construction.lean) says that there is one. The
+operations `parent` and `evert` of the source are left out, since the algorithm does not use them.
 
 The source partitions each tree into solid paths, and keeps the paths as biased binary trees. The trees
 here are those of a later article of the same authors, "Self-adjusting binary search trees", Journal of the
@@ -70,16 +73,24 @@ trees form together.
 | --- | --- |
 | a forest as a virtual tree, with one binary tree for each solid path | `Represents`, `Rep` |
 | rotations keep the symmetric order | `rotProg`, `Splay/Rotate.lean` |
-| the access lemma | `Splay/Access.lean` |
+| the access lemma | its steps in `Splay/Access.lean`, and `splayProg_within` in `Splay/Programs.lean` for a splaying |
 | `expose(v)`: one solid path from `v` to the root | `exposeProg`, `LinkCut/Expose.lean` |
 | the operations `root`, `cost`, `mincost`, `update`, `link`, `cut` | `LinkCut/Operations.lean`, `LinkCut/Changes.lean` |
 
 The trees differ from those of the second article in these points:
 
-- The rank of a node is the binary logarithm of its size rounded down, because the potentials of the
-  machine are natural numbers. A step of two rotations then increases the potential by at most three times
-  the increase of the rank, less one.
-- The symmetric order of a binary tree goes from the top of its path to the bottom.
+- The rank of a node is the binary logarithm of its size rounded down, because the potentials here are
+  natural numbers, like the numbers of steps. By a remark of the article (p. 659), the first analysis of its
+  authors had this logarithm ("Self-adjusting binary trees", STOC 1983, 235-245,
+  <https://doi.org/10.1145/800061.808752>).
+- The costs belong to the edges, as in the article of 1983, and not to the nodes. The cost of an edge is
+  stored at its lower node, and the root of a tree has none. So `mincost` moves the root of the tree to the
+  root of the binary tree of the path, and reads the least cost of the other nodes, which its right child
+  stores. The `find min` of 1985 walks down to the node of least cost and splays it.
+- `expose` also cuts off the part of the solid path below its node, as that of 1983 does (p. 369), so that the
+  binary tree of the node has only the path to the root.
+- The symmetric order of a binary tree goes from the top of its path to the bottom. The article has the
+  opposite order, and says that Tarjan's book of 1983 has this one (p. 678).
 - The first two passes of a splaying in the virtual tree are one loop.
 - Each node also stores the first node of its binary tree, which gives `root` without a walk, and the
   first node of least cost.
@@ -97,9 +108,9 @@ The trees differ from those of the second article in these points:
 | [`Flow/Search.lean`](Flow/Search.lean) | the preparation, the loop, and the flow at the end |
 | [`Splay/Tree.lean`](Splay/Tree.lean) | virtual trees, the sizes of their nodes and their symmetric orders |
 | [`Splay/Rotate.lean`](Splay/Rotate.lean) | rotations |
-| [`Splay/Access.lean`](Splay/Access.lean) | the potential and the access lemma |
+| [`Splay/Access.lean`](Splay/Access.lean) | the potential, and the access lemma for each step of a splaying |
 | [`Splay/Memory.lean`](Splay/Memory.lean) | the virtual trees in the memory |
-| [`Splay/Programs.lean`](Splay/Programs.lean) | the programs for a rotation and for splaying |
+| [`Splay/Programs.lean`](Splay/Programs.lean) | the programs for a rotation and for splaying, and the access lemma for a splaying |
 | [`LinkCut/Paths.lean`](LinkCut/Paths.lean) | the solid paths of a virtual tree |
 | [`LinkCut/Expose.lean`](LinkCut/Expose.lean) | the program `expose` and its amortized time |
 | [`LinkCut/Forest.lean`](LinkCut/Forest.lean) | the paths of a forest, and its changes |

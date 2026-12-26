@@ -4,13 +4,13 @@ public import Goldberg1984.Machine.Basic
 
 /-! # A notation for programs
 
-Adapted from lean4-nagamochi1992 (<https://github.com/formal-network-science/lean4-nagamochi1992>, commit 8b0d817,
-Apache-2.0).
+Adapted from lean4-nagamochi1992 (<https://github.com/formal-network-science/lean4-nagamochi1992>,
+commit 8b0d817, Apache-2.0).
 
-`"x" ≔ e` and `"a"⟦i⟧ ≔ e` assign a natural number to a register and to an entry of an array; `"x"
-≔ᵣ e` and `"a"⟦i⟧ ≔ᵣ e` do so for real numbers. In expressions, the name `"x"` stands for the value
-of the register, and `"a"⟪i⟫` and `"a"⟪i⟫ᵣ` are entries of arrays. The tests are `e <ₙ e'`, `e =ₙ
-e'` and `e <ᵣ e'`, and `P ;; Q` runs `P` and then `Q`. -/
+`"x" ≔ e` and `"a"⟦i⟧ ≔ e` assign a natural number to a register and to an entry of an array;
+`"x" ≔ᵣ e` and `"a"⟦i⟧ ≔ᵣ e` do so for real numbers. In expressions, the name `"x"` stands for the
+value of the register, and `"a"⟪i⟫` and `"a"⟪i⟫ᵣ` are entries of arrays. The tests are `e <ₙ e'`,
+`e =ₙ e'` and `e <ᵣ e'`, and `P ;; Q` runs `P` and then `Q`. -/
 
 @[expose] public section
 

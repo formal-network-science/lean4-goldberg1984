@@ -165,7 +165,10 @@ theorem scaled_weight_integer [Finite V] (p q : Sym2 V → ℕ) (hq : ∀ e ∈ 
   field_simp
 
 /-- **Section 5** (`sec5:nonnegative`). The capacities are nonnegative because the weights are, with
-the sum `W` of all weights as the capacity of the arcs from the source. -/
+the sum `W` of all weights as the capacity of the arcs from the source.
+
+Departure from the paper: the paper keeps the capacity `m` of Section 2, with which a capacity can
+be negative (`weighted_not_isProper_of_edges`). -/
 theorem weighted_isProper [Finite V] (hw : ∀ e ∈ G.edgeSet, 0 ≤ w e) (hg : 0 ≤ g) :
     (guessNetwork G w (fun _ => 0) (fun _ => 1) (∑ᶠ e ∈ G.edgeSet, w e) g).IsProper := by
   refine guessNetwork_isProper hw (finsum_nonneg fun e => finsum_nonneg (hw e)) fun i => ?_
@@ -180,44 +183,60 @@ theorem weighted_not_isProper {i j : V} (hij : G.Adj i j) (hw : w s(i, j) < 0) (
   simp only [guessNetwork, hij, ite_true] at h1
   exact hw.not_ge h1
 
-/-- The edge of the complete graph on two vertices. -/
-theorem edgeSet_top_two : (⊤ : SimpleGraph (Fin 2)).edgeSet = {s(0, 1)} := by
-  ext e
-  induction e using Sym2.ind with
-  | _ x y => fin_cases x <;> fin_cases y <;> simp
-
-/-- The two vertices of an edge of weight `c` have the degree `c`. -/
-theorem weightedDegree_top_two (c : ℝ) (i : Fin 2) :
-    weightedDegree (⊤ : SimpleGraph (Fin 2)) (fun _ => c) i = c := by
-  have h : (⊤ : SimpleGraph (Fin 2)).neighborSet i = {i + 1} := by
+/-- The vertices of a triangle whose edges have the weight `c` have the degree `2 c`. -/
+theorem weightedDegree_top_three (c : ℝ) (i : Fin 3) :
+    weightedDegree (⊤ : SimpleGraph (Fin 3)) (fun _ => c) i = 2 * c := by
+  have h : (⊤ : SimpleGraph (Fin 3)).neighborSet i = {i + 1, i + 2} := by
     ext x
     fin_cases i <;> fin_cases x <;> simp
-  rw [weightedDegree, h, finsum_mem_singleton]
+  have h' : i + 1 ≠ i + 2 := by fin_cases i <;> decide
+  rw [weightedDegree, h, finsum_mem_pair h', two_mul]
+
+/-- A triangle has three edges. -/
+theorem ncard_edgeSet_top_three : (⊤ : SimpleGraph (Fin 3)).edgeSet.ncard = 3 := by
+  rw [← SimpleGraph.coe_edgeFinset, Set.ncard_coe_finset,
+    SimpleGraph.card_edgeFinset_top_eq_card_choose_two, Fintype.card_fin]
+  rfl
 
 /-- **Section 5** (`sec5:capacity-m`). With the capacity `m` of Section 2 for the arcs from the
-source, a capacity can be negative. For one edge of weight `5`, the first guess `5 / 2` is `D`, so
-that the algorithm can find the cut `S = {s}`. Its next guess is then `5 / 4`, and the capacity of
-the arcs to the sink is `1 + 5 / 2 - 5 < 0`. -/
-theorem weighted_not_isProper_of_edges : ∃ (G : SimpleGraph (Fin 2)) (w : Sym2 (Fin 2) → ℝ),
+source, a capacity can be negative. For a triangle whose edges have the weight `8`, the first guess
+is `12`, which is greater than `D = 8`, so that the algorithm lowers `u` to `12`, whatever minimum
+cut it finds. Its next guess is `6`, and the capacity of the arcs to the sink is then
+`3 + 2 · 6 - 16 < 0`. -/
+theorem weighted_not_isProper_of_edges : ∃ (G : SimpleGraph (Fin 3)) (w : Sym2 (Fin 3) → ℝ),
     (∀ e, 0 ≤ w e) ∧
-      Step (guessNetwork G w (fun _ => 0) (fun _ => 1) G.edgeSet.ncard)
-        (1 / (Nat.card (Fin 2) * (Nat.card (Fin 2) - 1))) (0, ∑ᶠ e ∈ G.edgeSet, w e, ∅)
-          (0, 5 / 2, ∅) ∧
-        ¬ (guessNetwork G w (fun _ => 0) (fun _ => 1) G.edgeSet.ncard (5 / 4)).IsProper := by
-  refine ⟨⊤, fun _ => 5, fun _ => by norm_num, ?_, fun h => ?_⟩
-  · rw [edgeSet_top_two, finsum_mem_singleton, Nat.card_fin]
-    have h1 : ((5 : ℝ) + 0) / 2 = 5 / 2 := by norm_num
-    have h2 := Step.lower (V₁ := (∅ : Set (Fin 2))) (l := 0) (u := 5)
-      (δ := 1 / (((2 : ℕ) : ℝ) * (((2 : ℕ) : ℝ) - 1)))
-      (𝒩 := guessNetwork (⊤ : SimpleGraph (Fin 2)) (fun _ => 5) (fun _ => 0) (fun _ => 1)
-        ({s(0, 1)} : Set (Sym2 (Fin 2))).ncard) (by norm_num)
-      (isMinimumCut_source (fun _ => one_pos) fun H hH =>
-        generalDensity_le_of_weightedDegree_le (fun _ _ => by norm_num) (fun _ => one_pos)
-          (fun i => by rw [weightedDegree_top_two]; norm_num) hH) rfl
-    rwa [h1] at h2
+      (∀ x, Step (guessNetwork G w (fun _ => 0) (fun _ => 1) G.edgeSet.ncard)
+        (1 / (Nat.card (Fin 3) * (Nat.card (Fin 3) - 1))) (0, ∑ᶠ e ∈ G.edgeSet, w e, ∅) x ↔
+          x = (0, 12, ∅)) ∧
+        ¬ (guessNetwork G w (fun _ => 0) (fun _ => 1) G.edgeSet.ncard ((12 + 0) / 2)).IsProper := by
+  refine ⟨⊤, fun _ => 8, fun _ => by norm_num, fun x => ?_, fun h => ?_⟩
+  · have hW : ∑ᶠ e ∈ (⊤ : SimpleGraph (Fin 3)).edgeSet, (8 : ℝ) = 24 := by
+      rw [finsum_mem_const, ncard_edgeSet_top_three]
+      norm_num
+    have hg : ((24 : ℝ) + 0) / 2 = 12 := by norm_num
+    have hD (H : (⊤ : SimpleGraph (Fin 3)).Subgraph) (hH : H.verts.Nonempty) :
+        generalDensity (fun _ => 8) (fun _ => 0) (fun _ => 1) H ≤ 8 :=
+      generalDensity_le_of_weightedDegree_le (fun _ _ => by norm_num) (fun _ => one_pos)
+        (fun i => by rw [weightedDegree_top_three]; norm_num) hH
+    rw [hW]
+    constructor
+    · intro hx
+      cases hx with
+      | lower _ _ _ => rw [hg]
+      | raise _ cut ne =>
+        have hV := Set.ne_empty_iff_nonempty.1 fun h => ne ((innerNodes_eq_empty_iff cut.1).1 h)
+        have h1 := (le_generalDensity_of_isMinimumCut (fun _ => one_pos) cut hV).trans (hD _ hV)
+        norm_num at h1
+    · rintro rfl
+      have h1 := Step.lower (V₁ := (∅ : Set (Fin 3))) (l := 0) (u := 24)
+        (δ := 1 / (Nat.card (Fin 3) * (Nat.card (Fin 3) - 1)))
+        (𝒩 := guessNetwork (⊤ : SimpleGraph (Fin 3)) (fun _ => 8) (fun _ => 0) (fun _ => 1)
+          (⊤ : SimpleGraph (Fin 3)).edgeSet.ncard) (by rw [Nat.card_fin]; norm_num)
+        (isMinimumCut_source (fun _ => one_pos) fun H hH => (hD H hH).trans (by norm_num)) rfl
+      rwa [hg] at h1
   · have h1 := h.capacity_nonneg (.vertex 0) .sink
     simp only [guessNetwork] at h1
-    rw [edgeSet_top_two, Set.ncard_singleton, weightedDegree_top_two] at h1
+    rw [ncard_edgeSet_top_three, weightedDegree_top_three] at h1
     norm_num at h1
 
 /-- **Section 5** (`sec5:capacity`). The capacity of a cut in the network of a weighted graph. -/
@@ -246,8 +265,8 @@ theorem weighted_remark_theorem1 [Finite V] [Nonempty V] (hw : ∀ e ∈ G.edgeS
   exact innerNodes_nonempty_iff_of_maximal hw (fun _ => one_pos) hS
 
 /-- **Section 5** (`sec5:stop`). Theorem 2 for integer weights: "since the weights are integers, we
-can stop the binary search when the size of the interval of uncertainty is less than `1 / (n (n -
-1))`". -/
+can stop the binary search when the size of the interval of uncertainty is less than
+`1 / (n (n - 1))`". -/
 theorem weighted_theorem2 [Finite V] (hw : ∀ e ∈ G.edgeSet, ∃ z : ℕ, w e = z) {G' : G.Subgraph}
     (h : G'.verts.Nonempty)
     (h' : ¬ ∃ H : G.Subgraph, H.verts.Nonempty ∧
@@ -275,8 +294,12 @@ theorem weightedDensity_le [Finite V] (hw : ∀ e ∈ G.edgeSet, 0 ≤ w e) (H :
     exact h1.trans h2
   · exact (div_le_self h1 (by exact_mod_cast h)).trans h2
 
-/-- **Section 5** (`sec5:algorithm`). The algorithm for integer weights, whose search starts with `u
-= W`, returns a maximum density subgraph, unless all the weights are `0`. -/
+/-- **Section 5** (`sec5:algorithm`). The algorithm for integer weights, whose search starts with
+`u = W`, returns a maximum density subgraph, unless all the weights are `0`.
+
+Departure from the paper: as in Section 3, the paper does not consider that `V₁` could still be
+empty at the end. It is not when `W > 0`, because the density of `G` is then at least `1 / n`. When
+all the weights are `0`, the search returns the empty set. -/
 theorem weighted_algorithm_isMaximum [Finite V] (hw : ∀ e ∈ G.edgeSet, ∃ z : ℕ, w e = z)
     (hW : 0 < ∑ᶠ e ∈ G.edgeSet, w e)
     (h : Search (guessNetwork G w (fun _ => 0) (fun _ => 1) (∑ᶠ e ∈ G.edgeSet, w e))
@@ -308,7 +331,11 @@ theorem weighted_algorithm_isMaximum [Finite V] (hw : ∀ e ∈ G.edgeSet, ∃ z
     (.inr (by rwa [zero_add])) stop
 
 /-- **Section 5** (`sec5:product`). The sum `W` of the integer weights is at most the product of the
-denominators `q` and of the numbers `1 + p`, for the numerators `p`. -/
+denominators `q` and of the numbers `1 + p`, for the numerators `p`.
+
+Departure from the paper: the paper has the product of the denominators and the nonzero numerators,
+which can be less than `W` (`printed_bound_false`). It gives no argument. The one here is that a sum
+of natural numbers `p` is at most the product of the numbers `1 + p`. -/
 theorem scaled_sum_le [Finite V] (p q : Sym2 V → ℕ) (hq : ∀ e ∈ G.edgeSet, 0 < q e) :
     ∑ᶠ e ∈ G.edgeSet, (∏ᶠ f ∈ G.edgeSet, (q f : ℝ)) * (p e / q e) ≤
       ∏ᶠ e ∈ G.edgeSet, ((q e : ℝ) * (1 + p e)) := by
@@ -364,8 +391,8 @@ theorem scaled_sum_le_two_pow [Finite V] (p q : Sym2 V → ℕ) (hq : ∀ e ∈ 
     ∑ᶠ e ∈ G.edgeSet, (∏ᶠ f ∈ G.edgeSet, (q f : ℝ)) * (p e / q e) ≤ 2 ^ l :=
   (scaled_sum_le p q hq).trans (scaled_product_le_two_pow p q hl)
 
-/-- **Section 5** (`sec5:iterations`). "The number of iterations of the algorithm is `O(log (n (n -
-1) 2^l)) = O(l)`", when `l ≥ n`. -/
+/-- **Section 5** (`sec5:iterations`). "The number of iterations of the algorithm is
+`O(log (n (n - 1) 2^l)) = O(l)`", when `l ≥ n`. -/
 theorem weighted_iterations [Finite V] {W : ℝ} {l : ℕ} (hW : W ≤ 2 ^ l) (hl : Nat.card V ≤ l)
     (hn : 2 ≤ Nat.card V) {𝒩 : ℝ → Network (Node V)}
     (h : Search 𝒩 (1 / (Nat.card V * (Nat.card V - 1))) i 0 W ∅ V₁) :
@@ -387,7 +414,10 @@ theorem weighted_iterations [Finite V] {W : ℝ} {l : ℕ} (hW : W ≤ 2 ^ l) (h
 
 /-- **Section 5** (`sec5:plausible`). "We know that there is only one plausible value of `g` in the
 interval of uncertainty": if one set `V₁` comes from minimum cuts with a maximal `S` for every `g`
-between `x` and `y`, where `x ≤ D < y`, then `D = x`. -/
+between `x` and `y`, where `x ≤ D < y`, then `D = x`.
+
+The paper gives no argument. If `x < D`, one guess is between `x` and `D`, where `V₁` is nonempty,
+and another between `D` and `y`, where it is empty. -/
 theorem maximum_eq_of_interval [Finite V] [Nonempty V] (hw : ∀ e ∈ G.edgeSet, 0 ≤ w e)
     {a b : V → ℝ} (hb : ∀ i, 0 < b i) {M x y : ℝ}
     (hx : x ≤ maximum (generalDensity (G := G) w a b))
@@ -407,7 +437,10 @@ theorem maximum_eq_of_interval [Finite V] [Nonempty V] (hw : ∀ e ∈ G.edgeSet
   linarith
 
 /-- **Section 5** (`sec5:final`). "The subgraph is produced even if the maximal density is equal to
-`x`": a minimum cut with a maximal `S` for `g = D` gives a maximum density subgraph. -/
+`x`": a minimum cut with a maximal `S` for `g = D` gives a maximum density subgraph.
+
+The paper refers to the choice of a maximal `S`. By the remark to Theorem 1, `V₁` is then nonempty,
+and by the proof of Theorem 1, it induces a subgraph of density at least `g`. -/
 theorem isMaximum_of_maximal [Finite V] [Nonempty V] (hw : ∀ e ∈ G.edgeSet, 0 ≤ w e)
     {a b : V → ℝ} (hb : ∀ i, 0 < b i) {M : ℝ}
     (hS : Maximal (guessNetwork G w a b M (maximum (generalDensity (G := G) w a b))).IsMinimumCut

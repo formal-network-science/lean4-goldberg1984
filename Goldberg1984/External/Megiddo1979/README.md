@@ -23,8 +23,9 @@ number `D` (the optimal value `t*` of problem B in the source) is given by a pro
   contains `D`. For every `g` in the open interval, `A` makes the same steps, and its real numbers are the
   linear functions that the simulation has computed.
 - When `A` takes at most `t` steps, `p` of them comparisons, and `O` takes `tO` steps, the simulation takes
-  `O(t + p tO)` steps. With `t = q + p`, and a run of `A` as the main part of `O`, this is the time
-  `O(p (q + p))` of the theorem. The paper's use, with its problem B, is
+  `O(t + p tO)` steps. Here `t` counts every step, also those on natural numbers. When it is `O(q + p)`, as
+  the source supposes, and a run of `A` is the main part of `O`, this is the time `O(p (q + p))` of the
+  theorem. The paper's use, with its problem B, is
   [`Programs/Parametric.lean`](../../Programs/Parametric.lean).
 
 ## The argument
@@ -35,7 +36,7 @@ It is the B-algorithm of the source.
 | --- | --- |
 | the data are linear functions of the parameter, and additions generate others | `lineOf`, `eval_realExpr` |
 | two linear functions have at most one critical value `t'` | `isCritical_subsingleton` |
-| the outcome of the comparison does not depend on `t` in an interval without `t'` | `holds_iff_of_not_isCritical` |
+| the outcome of the comparison does not depend on `t` in an interval without `t'` | `holds_iff_of_not_isCritical`; `compare_spec` uses the form `neg_iff_of_neg` and `neg_iff_of_pos`, which gives the outcome on each side of `t'` |
 | steps 2 and 3: solve `g₁(t) = g₂(t)`, test the solution if it is inside the interval, and reduce the interval | `cut_spec`, `compare_spec` |
 | steps 1 and 4: follow the A-algorithm for all the parameters in the interval | `simulate_spec`, by induction on the program |
 | there are at most as many tests as comparisons in one run of the A-algorithm | the time in `simulate_spec` |

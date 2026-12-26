@@ -4,8 +4,8 @@ public import Goldberg1984.Defs
 
 /-! # Reasoning on the programs of the machine
 
-Adapted from lean4-nagamochi1992 (<https://github.com/formal-network-science/lean4-nagamochi1992>, commit 8b0d817,
-Apache-2.0), for a machine that also counts the comparisons of real numbers.
+Adapted from lean4-nagamochi1992 (<https://github.com/formal-network-science/lean4-nagamochi1992>,
+commit 8b0d817, Apache-2.0), for a machine that also counts the comparisons of real numbers.
 
 `wp P Q s k` says that the program `P`, started on the memory `s` with a budget of `k` steps, halts
 within its budget with a memory `s'` and a rest `k'` of the budget such that `Q s' k'`. A proof goes

@@ -8,9 +8,9 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 The forest is given by the function `f` that takes a node to its parent, and a root to `0`. A
 virtual tree represents the forest when the list of the nodes of each binary tree is a path of the
 forest, from the top to the bottom, that starts below the parent of the binary tree. This file has
-the three changes of the solid edges of Sleator and Tarjan (J. Comput. System Sci. 26 (1983),
-Section 3): `splice` makes the edge above a path solid, and `attach` and `detach` add and remove an
-edge. -/
+three changes of a virtual tree: `splice` makes the edge above a solid path solid (Sleator and
+Tarjan, J. Comput. System Sci. 26 (1983), Section 3, and J. ACM 32 (1985), Section 6), and `attach`
+and `detach` add an edge to the forest and remove one. -/
 
 @[expose] public section
 

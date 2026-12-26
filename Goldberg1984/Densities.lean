@@ -183,7 +183,9 @@ theorem isMaximum_of_search [Finite V] [Nonempty V] (hw : ∀ e ∈ G.edgeSet, 0
       generalDensity w a b H + δ ≤ generalDensity w a b H') → IsMaximum (generalDensity w a b) H) :
     IsMaximum (generalDensity w a b) (induced G V₁) := by
   obtain ⟨l', u', hlu, hsteps⟩ := h.exists_reflTransGen
-  obtain ⟨hV₁, -, hu'⟩ := invariant hw hb hl hu hsteps
+  obtain ⟨hV₁, -, hu'⟩ := invariant
+    (fun hS hV => le_generalDensity_of_isMinimumCut (a := a) hb hS hV)
+    (fun hS => general_theorem1 hw hb hS) hl hu hsteps
   have hD : V₁.Nonempty ∧ l' ≤ generalDensity w a b (induced G V₁) := by
     rcases hV₁ with ⟨rfl, rfl⟩ | hV₁
     · rcases h₀ with h₀ | h₀

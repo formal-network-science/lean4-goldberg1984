@@ -48,8 +48,9 @@ theorem mul_le_mul_pred_of_ne (h₁' : n₁ ≤ n) (h₂' : n₂ ≤ n) (hn : n�
     have h2 : (n₁ : ℝ) ≤ n := by exact_mod_cast h₁'
     exact mul_le_mul h2 h1 (Nat.cast_nonneg _) (Nat.cast_nonneg n)
 
-/-- Two different fractions with different denominators, both at most `n`, differ by `1 / (n (n -
-1))` at least: the difference is `(m₁ n₂ - m₂ n₁) / (n₁ n₂)`, and `n₁ n₂ ≤ n (n - 1)`. -/
+/-- Two different fractions with different denominators, both at most `n`, differ by
+`1 / (n (n - 1))` at least: the difference is `(m₁ n₂ - m₂ n₁) / (n₁ n₂)`, and `n₁ n₂ ≤ n (n - 1)`.
+-/
 theorem one_div_le_abs_div_sub_div_of_ne (h₁ : 1 ≤ n₁) (h₁' : n₁ ≤ n) (h₂ : 1 ≤ n₂)
     (h₂' : n₂ ≤ n) (hn : n₁ ≠ n₂) (hne : (m₁ : ℝ) / n₁ ≠ m₂ / n₂) :
     1 / ((n : ℝ) * (n - 1)) ≤ |(m₁ : ℝ) / n₁ - m₂ / n₂| := by
@@ -123,8 +124,8 @@ theorem log_add_one_le_clog {m k : ℕ} (hm : 1 ≤ m) (hk : 1 ≤ k) :
       _ ≤ 2 ^ Nat.clog 2 ((m + 1) * k) := Nat.le_pow_clog one_lt_two _
   exact (Nat.pow_lt_pow_iff_right one_lt_two).1 h1
 
-/-- `⌈log₂ ((m + 1) n (n - 1))⌉ = O(log n)` for a graph with `n ≥ 2` vertices and `m ≤ n (n - 1) /
-2` edges. -/
+/-- `⌈log₂ ((m + 1) n (n - 1))⌉ = O(log n)` for a graph with `n ≥ 2` vertices and
+`m ≤ n (n - 1) / 2` edges. -/
 theorem clog_le_eight_mul_log {m n : ℕ} (hn : 2 ≤ n) (hm : m ≤ n.choose 2) :
     Nat.clog 2 ((m + 1) * (n * (n - 1))) ≤ 8 * Nat.log 2 n := by
   have hlog : 1 ≤ Nat.log 2 n := Nat.log_pos one_lt_two hn

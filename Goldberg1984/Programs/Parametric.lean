@@ -30,8 +30,8 @@ theorem holdsProblem_of_simulationNames {n : ℕ} {G : SimpleGraph (Fin n)} {w :
     (h : AgreeOff simulationNames s s') : s'.HoldsProblem G w a b B :=
   holdsProblem_of_prepareNames (h.mono fun _ hx => .inl (.inl hx)) hs
 
-/-- The sum of the times of the stages: `N` is the size of the network, `M` the time and `p` the
-number of comparisons of the program for the minimum cut. -/
+/-- The sum of the times of the stages: `N` is `n + m`, the size of the graph, `M` the time and `p`
+the number of comparisons of the program for the minimum cut. -/
 theorem time_le {C₀ C₁ c n N M p : ℕ} (hn : n ≤ N) (hN : 1 ≤ N) (hM : N ≤ c * M) :
     C₀ * N + 14 * N + 9 + (C₁ * (M + p * (C₀ * N + M + 4 * n + 4 + 1)) +
       (C₀ * N + M + 3 * n + 3)) ≤
@@ -59,7 +59,10 @@ end ParametricSearch
 
 open External.Megiddo1979 ParametricSearch in
 /-- Megiddo's search. The register `l` has the density of the vertex `0`, and the register `h` a
-number greater than `D`. -/
+number greater than `D`.
+
+Departure from the paper: the interval of uncertainty is "initially `[-∞, ∞]`" there. The guesses
+here must give nonnegative capacities, so that the first interval is finite. -/
 theorem exists_parametric_program {Q : Program} {M p : ℕ → ℕ → ℕ}
     (hQ : FindsMaximalMinimumCut Q M p) (hA : Q.IsAdditive) :
     ∃ (P : Program) (C : ℕ), ∀ (n : ℕ) (G : SimpleGraph (Fin n)) (w : Sym2 (Fin n) → ℝ)
@@ -93,7 +96,7 @@ theorem exists_parametric_program {Q : Program} {M p : ℕ → ℕ → ℕ}
     (fun s₂ hs₂ hg => oracle_within hL hQ h0 hw hb hs₂ (hproper _ (hx₁ ▸ hg.1.le)))
     (hx₁ ▸ hlD) (hy₁ ▸ hD) fun g hg => ?_).seq ?_
   · obtain ⟨t, q, s', hr, ht, hq, -⟩ :=
-      hQ _ _ ((Network.isProper_map (nodeEquiv n)).2 (hproper g (hx₁ ▸ hg.1))) _ (hnet g)
+      hQ _ _ ((Network.isProper_map (nodeEquiv n)).2 (hproper g (hx₁ ▸ hg.1.le))) _ (hnet g)
     have e := ncard_arcs_numberedNetwork G w a b B g
     rw [numberedNetwork] at e
     rw [e] at ht hq

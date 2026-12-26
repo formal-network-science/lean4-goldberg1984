@@ -174,8 +174,8 @@ theorem blockingFlow_writesIn : (blockingFlow Y).WritesIn (named "b.") := by
     forall_eq_or_imp, forall_eq] at hb
   simp only [blockingFlow, prepare, clearFlow, clearNodes, step, augment, saturate, retreat,
     deleteArc, extend, record, finish, Program.forLt, Program.writesIn_seq, writesIn_cond,
-    writesIn_loop, writesIn_skip, writesIn_setNat, writesIn_setNatArray, writesIn_setReal, writesIn_setRealArray,
-    h1, h2, h3, h4, h5, h6, h7, hb, and_self]
+    writesIn_loop, writesIn_skip, writesIn_setNat, writesIn_setNatArray, writesIn_setReal,
+    writesIn_setRealArray, h1, h2, h3, h4, h5, h6, h7, hb, and_self]
 
 /-- The program only adds, subtracts and compares real numbers. -/
 theorem blockingFlow_isAdditive : (blockingFlow Y).IsAdditive := by

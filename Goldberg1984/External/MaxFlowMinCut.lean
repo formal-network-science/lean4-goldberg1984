@@ -9,14 +9,21 @@ public import Mathlib.Topology.Order.Compact
 /-! # The max-flow min-cut theorem
 
 The theorem of Ford and Fulkerson, "Maximal flow through a network", Canad. J. Math. 8 (1956),
-399-404. Section 1 of the paper takes it as known.
+399-404, which has it for undirected networks. Section 1 of the paper takes it as known.
 
-A flow has at most the capacity of any cut for its value. For the converse, there is a flow of
-maximum value, since the flows form a compact set, and the sink cannot be reached from the source in
-its residual network, so that the nodes that can be reached form a cut, whose capacity is the value
-of the flow. This is the argument of the augmenting paths, from the second paper of Ford and
-Fulkerson, "A simple algorithm for finding maximal network flows and an application to the Hitchcock
-problem", Canad. J. Math. 9 (1957), 210-218. -/
+A flow has at most the capacity of any cut for its value. For the converse:
+
+- there is a flow of maximum value, since the flows form a compact set, as in the article of 1956
+  (p. 400);
+- the nodes that the source reaches in the residual network of this flow form a cut, whose capacity
+  is the value of the flow. This cut is that of the labelled nodes in the second article of Ford and
+  Fulkerson, "A simple algorithm for finding maximal network flows and an application to the
+  Hitchcock problem", Canad. J. Math. 9 (1957), 210-218, which is about directed networks with
+  integral capacities.
+
+The capacities here are real numbers, so that the labelling of 1957 need not end. That the sink is
+not reached is proved instead by the flow of maximum value: otherwise a small multiple of a
+direction from the source to the sink could be added to it. -/
 
 @[expose] public section
 
@@ -238,8 +245,8 @@ theorem exists_cutCapacity_eq (h𝒩 : 𝒩.source ≠ 𝒩.sink) (hf : IsFlow �
 
 /-- **Section 1** (`cited:max-flow-min-cut`). The max-flow min-cut theorem: a cut is a minimum cut
 if and only if there is a flow `f` whose value, the net flow out of the source, is the capacity of
-the cut. The proof is the argument of the augmenting paths of Ford and Fulkerson, applied to a flow
-of maximum value. -/
+the cut. The proof takes a flow of maximum value and the cut of the nodes that the source reaches in
+its residual network. -/
 theorem isMinimumCut_iff_flow {N : Type*} [Finite N] {𝒩 : Network N} (h𝒩 : 𝒩.IsProper) {S : Set N}
     (hS : 𝒩.IsCut S) : 𝒩.IsMinimumCut S ↔ ∃ f : N → N → ℝ,
       (∀ i j, 0 ≤ f i j ∧ f i j ≤ 𝒩.capacity i j) ∧
