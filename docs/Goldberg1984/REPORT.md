@@ -521,7 +521,7 @@ No other algorithm for the maximum density itself from the years 1983 to 1985 wa
   the paper's proofs, and treats the guess `g = D` (E4) and the constant of the weighted network (E8).
 - C. Ma, Y. Fang, R. Cheng, L. V. S. Lakshmanan, W. Zhang and X. Lin (ACM Transactions on Database Systems, 2021),
   <https://doi.org/10.1145/3483940>, compute the density of Khuller and Saha with fewer guesses of the ratio `|S| / |T|` in
-  practice, and with up to `n²` in the worst case.
+  practice, and with the bound `n²` for the worst case.
 - C. Chekuri, K. Quanrud and M. R. Torres (SODA 2022), <https://doi.org/10.1137/1.9781611977073.64>, find a subgraph of
   density at least `(1 - ε) D` by flows in nearly linear time, and prove that a repeated version of the greedy method
   converges to `D`.
@@ -564,7 +564,11 @@ None of them was used here. The machine and its program logic are adapted from
   `O(n m)` operations (J. B. Orlin, STOC 2013, <https://doi.org/10.1145/2488608.2488705>), and a better power of `n m` is an
   open problem, on which D. Dadush, J. B. Orlin, A. Sidford and L. A. Végh (SODA 2026),
   <https://doi.org/10.1137/1.9781611978971.7>, make progress for special networks. The aim is an exact algorithm for the
-  density with `(n + m)^(1 + o(1))` operations on real numbers.
+  density with `(n + m)^(1 + o(1))` operations on real numbers. For the first density of Section 6 it would also decide
+  whether demands `b_i` with the sum `0` can be routed in an undirected network with real capacities `c_e`: with the
+  weights `2 c_e` on the edges and `B - b_i` less the sum of `c_e` over the edges at `i` on the nodes, the density of a set
+  `X` is `B` less `(c(∂X) + b(X)) / |X|`, where `c(∂X)` is the capacity of the edges that leave `X`, so that the maximum
+  density is `B` if and only if they can.
 - *The cost in operations on digits.* The bound `O(l n³)` of Section 5 counts additions and comparisons of numbers of
   `O(l)` digits (E10), so that it gives `O(l² n³)` operations on digits. The aim is a better bound. `D` itself can need
   about `l` digits, for example when the denominators of the weights are different primes, so that long numbers cannot be
@@ -572,7 +576,7 @@ None of them was used here. The machine and its program logic are adapted from
   `m^(1 + o(1)) log U`.
 - *The other density of directed graphs.* For `|E(S, T)| / √(|S| |T|)`, Khuller and Saha compute one flow with a parameter
   for each of the `O(n²)` values of `|S| / |T|`, and ask how to avoid the guess of this ratio. No exact algorithm with a
-  better worst case was found (Section 10). The aim is one, or a reason why there is none.
+  better bound for the worst case was found (Section 10). The aim is one, or a reason why there is none.
 
 ### Simpler proofs
 
@@ -581,6 +585,7 @@ None of them was used here. The machine and its program logic are adapted from
 | Theorem 1 and the remark to it | the capacity of a cut with `V₁ ≠ ∅` in terms of the density `D₁`, after a division by `\|V₁\|`, and the cut `S = {s}` apart | without the division, `c(S, T) = m \|V\| + 2 (g \|V₁\| - e(V₁))` for every cut, where `e(V₁)` is the number of edges inside `V₁`. A minimum cut is then a set `V₁` with the least value of `g \|V₁\| - e(V₁)`, which is `0` for `V₁ = ∅`: this least value is negative if and only if `g < D`, and for `g = D` it is `0`, also at a subgraph of maximum density | the case `V₁ = ∅`, and the separate argument for the remark | the formula in Lean ([`cutCapacity_guessNetwork`](../../Goldberg1984/General.lean#L233)), the rest on paper |
 | The versions of Sections 5 and 6 | one after the other, "it is straightforward to see that all the above results go through" | one argument for the density `(w(E₁) + a(V₁)) / b(V₁)` with `b > 0`, for any precision `δ` that separates two values of it | the repetition | in Lean ([`general_theorem1`](../../Goldberg1984/Densities.lean#L112), [`isMaximum_of_search`](../../Goldberg1984/Densities.lean#L176)) |
 | The algorithm for real weights | Megiddo's method, with one minimum cut for each comparison of the algorithm for the minimum cut: `O(n⁶)` | the iteration of Picard and Queyranne, the paper's reference [5], in the paper's network with `W` on the arcs from the source (E8). The first guess is the density of `G`, the next one is the density of the last `V₁`, and the iteration stops when the least capacity is `W n`. Since `w(A) - g \|A\|`, for the weight `w(A)` of the edges inside `A`, is supermodular in `A` and the guesses increase, each set is strictly inside the last one, whatever minimum cuts are found. There are at most `n` of them, and the time is `O(n⁴)`. Gallo, Grigoriadis and Tarjan (Section 10) run this iteration in the time of one flow | the simulation, the maximal set `S`, and the condition that the algorithm for the minimum cut only adds and compares | on paper |
+| The number of minimum cuts for graphs without weights | a binary search, whose precision comes from Theorem 2 | the same iteration, which takes at most `3 + 3 log n / log (27/4)` minimum cuts, about `1.09 log₂ n + 3`. Let `S_1, S_2, …` be its sets with a positive value `h_i = e(S_i) - g \|S_i\|`, and `r_i = \|S_{i+1}\| / \|S_i\|`. Then `h_{i+1} ≤ (1 - r_i) h_i`, the first value is at most `D n`, and the last one is at least `1 / a`, for the size `a ≥ 2 D` of the set before the last. So the product of the numbers `r_i² (1 - r_i)`, without the last `i`, is at least `2 / n³`, and each one is at most `4 / 27` | Theorem 2 and the precision, and the case of an empty `V₁` at the end | on paper |
 
 ### The formalization
 
