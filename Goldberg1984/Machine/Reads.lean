@@ -6,7 +6,10 @@ public import Goldberg1984.Machine.Basic
 
 In `t` steps a program reads at most `C t` entries of an array of real numbers, where `C` is the
 number of accesses to arrays in its text. It runs in the same way on every memory that differs only
-in the other entries of the array (`Runs.exists_reads`). -/
+in the other entries of the array (`Runs.exists_reads`).
+
+A run without comparisons of real numbers does not depend on the real numbers in the memory
+(`Runs.exists_natEq`). -/
 
 @[expose] public section
 
@@ -224,5 +227,79 @@ theorem Runs.exists_reads {P : Program} {s s' : Memory} {t q : ℕ} (a : String)
     refine ⟨R, hR.trans ?_, fun U hU s₂ hs => ⟨s₂, .loopFalse (mt (h U hU s₂ hs).1 hb), hs⟩⟩
     simp only [Program.accesses, mul_one]
     exact Nat.le_add_right _ _
+
+/-! ### Runs without comparisons of real numbers -/
+
+/-- The memories `s` and `s₂` have the same natural numbers. -/
+structure Memory.NatEq (s s₂ : Memory) : Prop where
+  nat : s₂.nat = s.nat
+  natArray : s₂.natArray = s.natArray
+
+theorem Memory.NatEq.natExpr_eval (h : s.NatEq s₂) (e : NatExpr) : e.eval s₂ = e.eval s := by
+  induction e with
+  | zero => rfl
+  | reg x => simp only [NatExpr.eval, h.nat]
+  | get b i ih => simp only [NatExpr.eval, h.natArray, ih]
+  | succ e ih => simp only [NatExpr.eval, ih]
+  | pred e ih => simp only [NatExpr.eval, ih]
+
+/-- A test that compares no real numbers has the same result on two memories with the same natural
+numbers. -/
+theorem Memory.NatEq.holds_iff (h : s.NatEq s₂) {b : Test} (hb : b.comparisons = 0) :
+    b.Holds s₂ ↔ b.Holds s := by
+  cases b with
+  | natLt e e' => simp only [Test.Holds, h.natExpr_eval]
+  | natEq e e' => simp only [Test.Holds, h.natExpr_eval]
+  | realLt e e' => exact absurd hb Nat.one_ne_zero
+
+/-- A run without comparisons of real numbers does not depend on the real numbers in the memory: on
+every memory with the same natural numbers, the program runs for as many steps, and gives the same
+natural numbers. -/
+theorem Runs.exists_natEq {P : Program} {s s' : Memory} {t q : ℕ} (h : Runs P s t q s')
+    (hq : q = 0) : ∀ s₂, s.NatEq s₂ → ∃ s₂', Runs P s₂ t 0 s₂' ∧ s'.NatEq s₂' := by
+  induction h with
+  | skip s => exact fun s₂ hs => ⟨s₂, .skip s₂, hs⟩
+  | setNat s x e =>
+    refine fun s₂ hs => ⟨_, .setNat s₂ x e, ?_, hs.natArray⟩
+    simp only [hs.nat, hs.natExpr_eval]
+  | setNatArray s b i e =>
+    refine fun s₂ hs => ⟨_, .setNatArray s₂ b i e, hs.nat, ?_⟩
+    simp only [hs.natArray, hs.natExpr_eval]
+  | setReal s x e => exact fun s₂ hs => ⟨_, .setReal s₂ x e, hs.nat, hs.natArray⟩
+  | setRealArray s b i e => exact fun s₂ hs => ⟨_, .setRealArray s₂ b i e, hs.nat, hs.natArray⟩
+  | seq _ _ ih ih' =>
+    intro s₂ hs
+    obtain ⟨hq₁, hq₂⟩ := Nat.add_eq_zero_iff.1 hq
+    obtain ⟨s₂', hr, hs'⟩ := ih hq₁ s₂ hs
+    obtain ⟨s₂'', hr', hs''⟩ := ih' hq₂ s₂' hs'
+    exact ⟨s₂'', .seq hr hr', hs''⟩
+  | @condTrue b P Q _ _ _ _ hb _ ih =>
+    intro s₂ hs
+    obtain ⟨hq₁, hq₂⟩ := Nat.add_eq_zero_iff.1 hq
+    obtain ⟨s₂', hr, hs'⟩ := ih hq₁ s₂ hs
+    have hrun := Runs.condTrue (Q := Q) ((hs.holds_iff hq₂).2 hb) hr
+    rw [hq₂] at hrun
+    exact ⟨s₂', hrun, hs'⟩
+  | @condFalse b P Q _ _ _ _ hb _ ih =>
+    intro s₂ hs
+    obtain ⟨hq₁, hq₂⟩ := Nat.add_eq_zero_iff.1 hq
+    obtain ⟨s₂', hr, hs'⟩ := ih hq₁ s₂ hs
+    have hrun := Runs.condFalse (P := P) (mt (hs.holds_iff hq₂).1 hb) hr
+    rw [hq₂] at hrun
+    exact ⟨s₂', hrun, hs'⟩
+  | loopTrue hb _ _ ih ih' =>
+    intro s₂ hs
+    obtain ⟨hq', hq₃⟩ := Nat.add_eq_zero_iff.1 hq
+    obtain ⟨hq₁, hq₂⟩ := Nat.add_eq_zero_iff.1 hq'
+    obtain ⟨s₂', hr, hs'⟩ := ih hq₁ s₂ hs
+    obtain ⟨s₂'', hr', hs''⟩ := ih' hq₂ s₂' hs'
+    have hrun := Runs.loopTrue ((hs.holds_iff hq₃).2 hb) hr hr'
+    rw [hq₃] at hrun
+    exact ⟨s₂'', hrun, hs''⟩
+  | @loopFalse b P s hb =>
+    intro s₂ hs
+    have hrun := Runs.loopFalse (P := P) (mt (hs.holds_iff hq).1 hb)
+    rw [hq] at hrun
+    exact ⟨s₂, hrun, hs⟩
 
 end Goldberg1984

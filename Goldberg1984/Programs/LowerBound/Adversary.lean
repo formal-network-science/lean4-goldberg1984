@@ -123,6 +123,19 @@ theorem holdsNetwork_setCapacity (i : Fin 𝒩.arcs.ncard) (x : ℝ) :
 
 end
 
+/-- Two networks that differ only in the capacities have memories that hold them with the same
+natural numbers. -/
+theorem exists_holdsNetwork_natEq {𝒩 𝒩' : Network (Fin k)} (hs : 𝒩'.source = 𝒩.source)
+    (ht : 𝒩'.sink = 𝒩.sink) (ha : 𝒩'.arcs = 𝒩.arcs) :
+    ∃ s s' : Memory, s.HoldsNetwork 𝒩 ∧ s'.HoldsNetwork 𝒩' ∧ s.NatEq s' := by
+  obtain ⟨a, b, E, c⟩ := 𝒩
+  obtain ⟨a', b', E', c'⟩ := 𝒩'
+  obtain rfl : a' = a := hs
+  obtain rfl : b' = b := ht
+  obtain rfl : E' = E := ha
+  have e : Fin E'.ncard ≃ E' := (Finite.equivFinOfCardEq (Nat.card_coe_set_eq E')).symm
+  exact ⟨_, _, holdsNetwork_networkMemory _ e, holdsNetwork_networkMemory _ e, ⟨rfl, rfl⟩⟩
+
 /-! ### The bound -/
 
 /-- Let `S₀` be the only minimum cut of a network, and `X` a set of arcs such that `S₀` is no

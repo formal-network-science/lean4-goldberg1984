@@ -85,6 +85,10 @@ theorem source_mem_arcs (i : V) :
 theorem sink_mem_arcs (i : V) :
     ((.vertex i, .sink) : Node V × Node V) ∈ (sideNetwork G A).arcs := Or.inr (Or.inr ⟨i, rfl⟩)
 
+theorem ncard_arcs_sideNetwork [Finite V] (G : SimpleGraph V) (A : Set V) :
+    (sideNetwork G A).arcs.ncard = 2 * (Nat.card V + G.edgeSet.ncard) :=
+  ncard_arcs_guessNetwork G (fun _ => 1) (fun _ => 0) (fun _ => 1) G.edgeSet.ncard 0
+
 theorem sideNetwork_isProper (G : SimpleGraph V) (A : Set V) : (sideNetwork G A).IsProper where
   source_ne_sink := by simp [sideNetwork]
   loopless i := by

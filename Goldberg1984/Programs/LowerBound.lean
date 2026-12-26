@@ -27,8 +27,7 @@ theorem exists_le_time {Q : Program} {M : ℕ → ℕ → ℕ} (hQ : FindsMinimu
   have : Finite (Node (Fin n)) := Finite.of_equiv _ (nodeEquiv n).symm
   obtain ⟨A, hA⟩ := exists_bipartition G
   have harcs : (sideNetwork G A).arcs.ncard = 2 * (n + G.edgeSet.ncard) := by
-    have h := ncard_arcs_guessNetwork G (fun _ => 1) (fun _ => 0) (fun _ => 1) G.edgeSet.ncard 0
-    rwa [Nat.card_eq_fintype_card, Fintype.card_fin] at h
+    rw [ncard_arcs_sideNetwork, Nat.card_eq_fintype_card, Fintype.card_fin]
   have hread := ncard_le_of_findsMinimumCut_map hQ (nodeEquiv n) (sideNetwork_isProper G A)
     (X := {p | p ∈ (sideNetwork G A).arcs ∧ p.1 ∈ side A ∧ p.2 ∉ side A})
     (fun S => eq_side_of_isMinimumCut) (fun p hp => hp.1) (by norm_num : (0 : ℝ) ≤ 3)

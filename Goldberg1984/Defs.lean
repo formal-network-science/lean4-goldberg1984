@@ -123,8 +123,9 @@ open scoped Classical in
 /-- The network for the guess `g`: an arc of capacity `w_ij` in each direction for each edge of
 `G`, an arc of capacity `M` from the source to each node, and one of capacity
 `M + 2 g b_i - d_i - 2 a_i` from each node `i` to the sink. In Section 2, `w = 1`, `M = m`, `a = 0`
-and `b = 1`; in Section 6, `a` is the weight of the nodes for the first density, and `b` for the
-second. -/
+and `b = 1`. In Section 5, `w` is the weight of the edges, and `M` its sum `W`. In Section 6, `a` is
+the weight of the nodes for the first density, with `b = 1`, and `b` for the second, with `a = 0`,
+and `M` is the number `m'`. -/
 noncomputable def guessNetwork (G : SimpleGraph V) (w : Sym2 V → ℝ) (a b : V → ℝ) (M g : ℝ) :
     Network (Node V) where
   source := .source
@@ -155,7 +156,8 @@ inductive Search (𝒩 : ℝ → Network (Node V)) (δ : ℝ) : ℕ → ℝ → 
       (rest : Search 𝒩 δ i ((u + l) / 2) u (innerNodes S) V₂) : Search 𝒩 δ (i + 1) l u V₁ V₂
 
 /-- The algorithm of Section 3, applied to `G`, can execute its loop `i` times and return the
-subgraph induced by `V₁`. -/
+subgraph induced by `V₁`. The graph must have two vertices: for `n = 1`, the paper's
+`1 / (n (n - 1))` has no meaning, and it is `0` here, so that the loop does not end. -/
 def Algorithm (G : SimpleGraph V) (i : ℕ) (V₁ : Set V) : Prop :=
   Search (network G) (1 / (Nat.card V * (Nat.card V - 1))) i 0 G.edgeSet.ncard ∅ V₁
 
@@ -167,8 +169,8 @@ The running times are those of programs on a random-access machine with unit cos
 registers and arrays of natural numbers, which can be addresses, and registers and arrays of real
 numbers. A program can copy, compare, and address indirectly. On natural numbers it can only add or
 subtract one, so that the numbers it computes exceed those of the input by at most the number of
-steps. The arithmetic operations on real numbers have unit cost whatever the size of the numbers,
-as the paper supposes for the capacities. -/
+steps, times a constant that depends on the program. The arithmetic operations on real numbers have
+unit cost whatever the size of the numbers, as the paper supposes for the capacities. -/
 
 section Machine
 
