@@ -13,18 +13,21 @@ variable {V : Type*} {G : SimpleGraph V} {g : ℝ} {S : Set (Node V)}
 /-- **Section 2** (`sec2:degree`). `d_i ≤ m`. -/
 theorem weightedDegree_one_le [Finite V] (G : SimpleGraph V) (i : V) :
     weightedDegree G (fun _ => 1) i ≤ G.edgeSet.ncard := by
-  sorry
+  rw [weightedDegree, finsum_mem_const, mul_one, Nat.cast_le]
+  refine Set.ncard_le_ncard_of_injOn (fun j => s(i, j)) (fun j hj => hj) ?_ (Set.toFinite _)
+  exact fun j _ k _ h => Sym2.congr_right.1 h
 
 /-- **Section 2** (`sec2:nonnegative`). "Notice that all capacities are nonnegative", for a guess `g
 ≥ 0`. -/
-theorem network_isProper [Finite V] (G : SimpleGraph V) (hg : 0 ≤ g) : (network G g).IsProper := by
-  sorry
+theorem network_isProper [Finite V] (G : SimpleGraph V) (hg : 0 ≤ g) : (network G g).IsProper :=
+  guessNetwork_isProper (fun _ _ => zero_le_one) (Nat.cast_nonneg _) fun i => by
+    linarith [weightedDegree_one_le G i]
 
 /-- **Section 2** (`sec2:empty`). If `|V₁| = 0`, then the capacity of the cut is `m |V|`. -/
 theorem cutCapacity_of_innerNodes_eq_empty [Finite V] (hS : (network G g).IsCut S)
     (hV : innerNodes S = ∅) :
-    (network G g).cutCapacity S = G.edgeSet.ncard * Nat.card V := by
-  sorry
+    (network G g).cutCapacity S = G.edgeSet.ncard * Nat.card V :=
+  cutCapacity_guessNetwork_of_empty hS hV
 
 /-- **Section 2** (`sec2:capacity`). The formula for the capacity of the cut in terms of the
 degrees: `m |V| + |V₁| (2 g - (∑_{i ∈ V₁} d_i - ∑_{i ∈ V₁, j ∈ V₂} 1) / |V₁|)`, where the second sum
@@ -35,7 +38,20 @@ theorem cutCapacity_eq_degrees [Finite V] (hS : (network G g).IsCut S)
       (2 * g - (∑ᶠ i ∈ innerNodes S, weightedDegree G (fun _ => 1) i -
         {p : V × V | p.1 ∈ innerNodes S ∧ p.2 ∉ innerNodes S ∧ G.Adj p.1 p.2}.ncard) /
           (innerNodes S).ncard) := by
-  sorry
+  have h1 : (network G g).cutCapacity S = _ := cutCapacity_guessNetwork_eq_add hS
+  have h2 : ((innerNodes S).ncard : ℝ) ≠ 0 :=
+    Nat.cast_ne_zero.2 (Set.ncard_pos (Set.toFinite _) |>.2 hV).ne'
+  have h3 : ((innerNodes S).ncard : ℝ) + (innerNodes S)ᶜ.ncard = Nat.card V := by
+    exact_mod_cast Set.ncard_add_ncard_compl (innerNodes S)
+  have h4 : ∑ᶠ i ∈ innerNodes S,
+      ((G.edgeSet.ncard : ℝ) + 2 * g * 1 - weightedDegree G (fun _ => 1) i - 2 * 0) =
+        (innerNodes S).ncard * (G.edgeSet.ncard + 2 * g) -
+          ∑ᶠ i ∈ innerNodes S, weightedDegree G (fun _ => 1) i := by
+    rw [← finsum_mem_const, ← finsum_mem_sub_distrib _ _ (Set.toFinite _)]
+    exact finsum_mem_congr rfl fun i _ => by ring
+  rw [h1, h4, finsum_mem_const, finsum_mem_const, ← h3]
+  field_simp
+  ring
 
 /-- **Section 2** (`sec2:twice`). `∑_{i ∈ V₁} d_i - ∑_{i ∈ V₁, j ∈ V₂} 1` "is twice the number of
 edges in the subgraph of `G` induced by `V₁`". -/
@@ -43,39 +59,69 @@ theorem sum_degrees_sub [Finite V] (G : SimpleGraph V) (V₁ : Set V) :
     ∑ᶠ i ∈ V₁, weightedDegree G (fun _ => 1) i -
         ({p : V × V | p.1 ∈ V₁ ∧ p.2 ∉ V₁ ∧ G.Adj p.1 p.2}.ncard : ℝ) =
       2 * (induced G V₁).edgeSet.ncard := by
-  sorry
+  have h := two_mul_edgeWeight_induced (G := G) (fun _ => 1) V₁
+  rw [edgeWeight_one, finsum_mem_const, mul_one] at h
+  exact h.symm
 
 /-- **Section 2** (`sec2:density`). `c(S, T) = m |V| + 2 |V₁| (g - D₁)`, where `D₁` is the density
 of the subgraph of `G` induced by `V₁`. -/
 theorem cutCapacity_eq [Finite V] (hS : (network G g).IsCut S) (hV : (innerNodes S).Nonempty) :
     (network G g).cutCapacity S = G.edgeSet.ncard * Nat.card V +
       2 * (innerNodes S).ncard * (g - density (induced G (innerNodes S))) := by
-  sorry
+  have h : (induced G (innerNodes S)).verts = innerNodes S := rfl
+  rw [cutCapacity_eq_degrees hS hV, sum_degrees_sub, density, h]
+  ring
+
+/-- A subgraph is at most as dense as the subgraph induced by its vertices. -/
+theorem density_le_induced [Finite V] (H : G.Subgraph) :
+    density H ≤ density (induced G H.verts) := by
+  rw [density_eq_generalDensity]
+  exact generalDensity_le_induced (fun _ _ => zero_le_one) (fun _ => one_pos) H
 
 /-- **Section 2** (`thm:1.cut`). The cut of a subgraph `(V', E')` has at most the capacity `m |V| +
 2 |V'| (g - D')`: it is less when the subgraph is not induced. -/
 theorem cutCapacity_le_of_subgraph [Finite V] (H : G.Subgraph) (hH : H.verts.Nonempty) (g : ℝ) :
     (network G g).cutCapacity (insert .source (Node.vertex '' H.verts)) ≤
       G.edgeSet.ncard * Nat.card V + 2 * H.verts.ncard * (g - density H) := by
-  sorry
+  have h := cutCapacity_eq (G := G) (g := g) (isCut_insert H.verts)
+    (by rwa [innerNodes_insert])
+  rw [innerNodes_insert] at h
+  rw [h]
+  gcongr
+  exact density_le_induced H
+
+/-- **Section 2** (`thm:1.first`). The proof of Theorem 1 shows more: if `V₁ ≠ ∅`, then `V₁` induces
+a subgraph of density at least `g`. -/
+theorem le_density_of_isMinimumCut [Finite V] (hS : (network G g).IsMinimumCut S)
+    (hV : (innerNodes S).Nonempty) : g ≤ density (induced G (innerNodes S)) := by
+  have h : (network G g).cutCapacity S ≤ (network G g).cutCapacity {.source} :=
+    hS.2 _ isCut_source
+  rw [cutCapacity_of_innerNodes_eq_empty isCut_source innerNodes_source,
+    cutCapacity_eq hS.1 hV] at h
+  have h1 : (0 : ℝ) < (innerNodes S).ncard :=
+    Nat.cast_pos.2 ((Set.ncard_pos (Set.toFinite _)).2 hV)
+  by_contra! h2
+  linarith [mul_pos (mul_pos two_pos h1) (sub_pos.2 h2)]
 
 /-- **Theorem 1** (`thm:1`). Assume that `S` and `T` give a minimum capacity cut. If `|V₁| ≠ 0`,
 then `g ≤ D`; if `|V₁| = 0` (that is, `S = {s}`), then `g ≥ D`. -/
 theorem theorem1 [Finite V] [Nonempty V] (hS : (network G g).IsMinimumCut S) :
     ((innerNodes S).Nonempty → g ≤ maximum (density (G := G))) ∧
       (innerNodes S = ∅ → maximum (density (G := G)) ≤ g) := by
-  sorry
-
-/-- **Section 2** (`thm:1.first`). The proof of Theorem 1 shows more: if `V₁ ≠ ∅`, then `V₁` induces
-a subgraph of density at least `g`. -/
-theorem le_density_of_isMinimumCut [Finite V] (hS : (network G g).IsMinimumCut S)
-    (hV : (innerNodes S).Nonempty) : g ≤ density (induced G (innerNodes S)) := by
-  sorry
+  refine ⟨fun hV => (le_density_of_isMinimumCut hS hV).trans (le_maximum _ hV), fun hV => ?_⟩
+  refine maximum_le fun H hH => ?_
+  by_contra! h
+  have h1 := hS.2 _ (isCut_insert H.verts)
+  rw [cutCapacity_of_innerNodes_eq_empty hS.1 hV] at h1
+  have h2 := cutCapacity_le_of_subgraph H hH g
+  have h3 : (0 : ℝ) < H.verts.ncard := Nat.cast_pos.2 ((Set.ncard_pos (Set.toFinite _)).2 hH)
+  linarith [mul_pos (mul_pos two_pos h3) (sub_pos.2 h)]
 
 /-- **Section 5** (`sec5:remark`). The remark to Theorem 1 that Section 5 uses: for a maximal set
 `S`, `V₁` is nonempty if and only if `g ≤ D`. -/
 theorem remark_theorem1 [Finite V] [Nonempty V] (hS : Maximal (network G g).IsMinimumCut S) :
     (innerNodes S).Nonempty ↔ g ≤ maximum (density (G := G)) := by
-  sorry
+  rw [density_eq_generalDensity]
+  exact innerNodes_nonempty_iff_of_maximal (fun _ _ => zero_le_one) (fun _ => one_pos) hS
 
 end Goldberg1984

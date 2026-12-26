@@ -3,6 +3,8 @@ module
 public import Goldberg1984.Section3
 public import Mathlib.Combinatorics.Graph.Basic
 public import Mathlib.Combinatorics.Graph.Subgraph
+public import Mathlib.Combinatorics.SimpleGraph.Finite
+public import Mathlib.Tactic.FinCases
 
 /-! # Section 5: weighted graphs
 
@@ -36,7 +38,42 @@ theorem multigraph_density [Finite V] {β : Type*} [Finite β] {K H : Graph V β
       ((∀ e i j, i ∈ V(H) → j ∈ V(H) → K.IsLink e i j → e ∈ E(H)) →
         (E(H).ncard : ℝ) / V(H).ncard =
           weightedDensity (multiplicity K) (induced (underlying K) V(H))) := by
-  sorry
+  set F : Set β := ⋃ e ∈ (induced (underlying K) V(H)).edgeSet,
+    {f | ∃ i j, e = s(i, j) ∧ K.IsLink f i j} with hF
+  have hsum : edgeWeight (multiplicity K) (induced (underlying K) V(H)) = F.ncard := by
+    have h1 := finsum_mem_biUnion (f := fun _ : β => (1 : ℝ))
+      (I := (induced (underlying K) V(H)).edgeSet)
+      (t := fun e => {f | ∃ i j, e = s(i, j) ∧ K.IsLink f i j}) ?_ (Set.toFinite _)
+      fun _ _ => Set.toFinite _
+    · rw [finsum_mem_const, mul_one] at h1
+      rw [hF, h1]
+      refine finsum_mem_congr rfl fun e _ => ?_
+      rw [finsum_mem_const, mul_one, multiplicity]
+    · intro e _ e' _ hee
+      refine Set.disjoint_left.2 ?_
+      rintro f ⟨i, j, rfl, hf⟩ ⟨i', j', rfl, hf'⟩
+      exact hee (hf.isLink_iff_sym2_eq.1 hf')
+  have hsub : E(H) ⊆ F := by
+    intro f hf
+    obtain ⟨x, y, hxy⟩ := H.exists_isLink_of_mem_edgeSet hf
+    have hxy' : K.IsLink f x y := hxy.mono hH
+    have hne : x ≠ y := by
+      rintro rfl
+      exact hK f x hxy'
+    have hadj : (underlying K).Adj x y := (SimpleGraph.fromRel_adj _ _ _).2 ⟨hne, .inl ⟨f, hxy'⟩⟩
+    refine Set.mem_biUnion (x := s(x, y)) ?_ ⟨x, y, rfl, hxy'⟩
+    exact ⟨hxy.left_mem, hxy.right_mem, hadj⟩
+  constructor
+  · rw [weightedDensity, hsum]
+    refine div_le_div_of_nonneg_right ?_ (Nat.cast_nonneg _)
+    exact_mod_cast Set.ncard_le_ncard hsub F.toFinite
+  · intro hall
+    have hsub' : F ⊆ E(H) := by
+      intro f hf
+      obtain ⟨e, he, i, j, rfl, hij⟩ := Set.mem_iUnion₂.1 hf
+      exact hall f i j he.1 he.2.1 hij
+    rw [weightedDensity, hsum, hsub.antisymm hsub']
+    rfl
 
 /-! ### Rational weights -/
 
@@ -44,24 +81,40 @@ theorem multigraph_density [Finite V] {β : Type*} [Finite β] {K H : Graph V β
 equivalent. -/
 theorem isMaximum_weightedDensity_mul [Finite V] {c : ℝ} (hc : 0 < c) (H : G.Subgraph) :
     IsMaximum (weightedDensity fun e => c * w e) H ↔ IsMaximum (weightedDensity w) H := by
-  sorry
+  have key (H : G.Subgraph) : weightedDensity (fun e => c * w e) H = c * weightedDensity w H := by
+    rw [weightedDensity, weightedDensity, edgeWeight, edgeWeight,
+      ← mul_finsum_mem' _ _ (Set.toFinite _),
+      mul_div_assoc]
+  simp only [IsMaximum, key, mul_le_mul_iff_right₀ hc]
 
 /-- **Section 5** (`sec5:integer`). "By multiplying all weights of the edges by the product of
 denominators of weights, we obtain an equivalent problem with integer weights." -/
 theorem scaled_weight_integer [Finite V] (p q : Sym2 V → ℕ) (hq : ∀ e ∈ G.edgeSet, 0 < q e) :
     ∀ e ∈ G.edgeSet, ∃ z : ℕ, (∏ᶠ f ∈ G.edgeSet, (q f : ℝ)) * (p e / q e) = z := by
-  sorry
+  classical
+  intro e he
+  have he' : e ∈ G.edgeSet.toFinite.toFinset := (Set.Finite.mem_toFinset _).2 he
+  have hqe : (q e : ℝ) ≠ 0 := by exact_mod_cast (hq e he).ne'
+  refine ⟨(∏ f ∈ G.edgeSet.toFinite.toFinset.erase e, q f) * p e, ?_⟩
+  rw [finprod_mem_eq_finite_toFinset_prod _ G.edgeSet.toFinite, ← Finset.mul_prod_erase _ _ he',
+    Nat.cast_mul, Nat.cast_prod]
+  field_simp
 
 /-- **Section 5** (`sec5:nonnegative`). The capacities are nonnegative because the weights are, with
 the sum `W` of all weights as the capacity of the arcs from the source. -/
 theorem weighted_isProper [Finite V] (hw : ∀ e ∈ G.edgeSet, 0 ≤ w e) (hg : 0 ≤ g) :
     (guessNetwork G w (fun _ => 0) (fun _ => 1) (∑ᶠ e ∈ G.edgeSet, w e) g).IsProper := by
-  sorry
+  refine guessNetwork_isProper hw (finsum_nonneg fun e => finsum_nonneg (hw e)) fun i => ?_
+  have := weightedDegree_le_total hw i
+  linarith
 
 /-- **Section 5** (`sec5:negative`). With a negative weight, a capacity is negative. -/
 theorem weighted_not_isProper {i j : V} (hij : G.Adj i j) (hw : w s(i, j) < 0) (a b : V → ℝ)
     (M g : ℝ) : ¬ (guessNetwork G w a b M g).IsProper := by
-  sorry
+  intro h
+  have h1 := h.capacity_nonneg (.vertex i) (.vertex j)
+  simp only [guessNetwork, hij, ite_true] at h1
+  exact hw.not_ge h1
 
 /-- **Section 5** (`sec5:capacity-m`). With the capacity `m` of Section 2 for the arcs from the
 source, a capacity can be negative: that of the arc to the sink of an end of an edge of weight `5`,
@@ -69,7 +122,19 @@ for the guess `0`. -/
 theorem weighted_not_isProper_of_edges : ∃ (G : SimpleGraph (Fin 2)) (w : Sym2 (Fin 2) → ℝ),
     (∀ e, 0 ≤ w e) ∧
       ¬ (guessNetwork G w (fun _ => 0) (fun _ => 1) G.edgeSet.ncard 0).IsProper := by
-  sorry
+  refine ⟨⊤, fun _ => 5, fun _ => by norm_num, fun h => ?_⟩
+  have h1 := h.capacity_nonneg (.vertex 0) .sink
+  have h2 : (⊤ : SimpleGraph (Fin 2)).edgeSet.ncard = 1 := by
+    rw [Set.ncard_eq_one]
+    refine ⟨s(0, 1), Set.ext fun e => ?_⟩
+    induction e using Sym2.ind with
+    | _ x y => fin_cases x <;> fin_cases y <;> simp
+  have h3 : (⊤ : SimpleGraph (Fin 2)).neighborSet 0 = {1} := by
+    ext x
+    fin_cases x <;> simp
+  simp only [guessNetwork] at h1
+  rw [h2, weightedDegree, h3, finsum_mem_singleton] at h1
+  norm_num at h1
 
 /-- **Section 5** (`sec5:capacity`). The capacity of a cut in the network of a weighted graph. -/
 theorem weighted_cutCapacity [Finite V]
@@ -77,20 +142,24 @@ theorem weighted_cutCapacity [Finite V]
     (hV : (innerNodes S).Nonempty) :
     (guessNetwork G w (fun _ => 0) (fun _ => 1) W g).cutCapacity S = W * Nat.card V +
       2 * (innerNodes S).ncard * (g - weightedDensity w (induced G (innerNodes S))) := by
-  sorry
+  rw [cutCapacity_guessNetwork_eq (fun _ => one_pos) hS hV, nodeWeight_one,
+    weightedDensity_eq_generalDensity]
+  rfl
 
 /-- **Section 5** (`sec5:theorem1`). Theorem 1 for weighted graphs. -/
 theorem weighted_theorem1 [Finite V] [Nonempty V] (hw : ∀ e ∈ G.edgeSet, 0 ≤ w e)
     (hS : (guessNetwork G w (fun _ => 0) (fun _ => 1) W g).IsMinimumCut S) :
     ((innerNodes S).Nonempty → g ≤ maximum (weightedDensity (G := G) w)) ∧
       (innerNodes S = ∅ → maximum (weightedDensity (G := G) w) ≤ g) := by
-  sorry
+  rw [weightedDensity_eq_generalDensity]
+  exact general_theorem1 hw (fun _ => one_pos) hS
 
 /-- **Section 5** (`sec5:remark.weighted`). The remark to Theorem 1, for weighted graphs. -/
 theorem weighted_remark_theorem1 [Finite V] [Nonempty V] (hw : ∀ e ∈ G.edgeSet, 0 ≤ w e)
     (hS : Maximal (guessNetwork G w (fun _ => 0) (fun _ => 1) W g).IsMinimumCut S) :
     (innerNodes S).Nonempty ↔ g ≤ maximum (weightedDensity (G := G) w) := by
-  sorry
+  rw [weightedDensity_eq_generalDensity]
+  exact innerNodes_nonempty_iff_of_maximal hw (fun _ => one_pos) hS
 
 /-- **Section 5** (`sec5:stop`). Theorem 2 for integer weights: "since the weights are integers, we
 can stop the binary search when the size of the interval of uncertainty is less than `1 / (n (n -
@@ -100,13 +169,27 @@ theorem weighted_theorem2 [Finite V] (hw : ∀ e ∈ G.edgeSet, ∃ z : ℕ, w e
     (h' : ¬ ∃ H : G.Subgraph, H.verts.Nonempty ∧
       weightedDensity w G' + 1 / (Nat.card V * (Nat.card V - 1)) ≤ weightedDensity w H) :
     IsMaximum (weightedDensity w) G' := by
-  sorry
+  refine isMaximum_of_gap (fun H H' hH hH' hlt => ?_) h h'
+  have hw' : ∀ e ∈ G.edgeSet, ∃ z : ℤ, w e = z := fun e he =>
+    let ⟨z, hz⟩ := hw e he
+    ⟨z, by rw [hz, Int.cast_natCast]⟩
+  obtain ⟨m₁, h₁⟩ := exists_int_edgeWeight hw' H
+  obtain ⟨m₂, h₂⟩ := exists_int_edgeWeight hw' H'
+  rw [weightedDensity, weightedDensity, h₁, h₂] at hlt ⊢
+  exact div_add_one_div_le_div (one_le_ncard_verts hH) (ncard_verts_le_card H)
+    (one_le_ncard_verts hH') (ncard_verts_le_card H') hlt
 
 /-- **Section 5** (`sec5:sum`). "The density of any subgraph of `G` does not exceed `W`, the sum of
 weights of all edges." -/
 theorem weightedDensity_le [Finite V] (hw : ∀ e ∈ G.edgeSet, 0 ≤ w e) (H : G.Subgraph) :
     weightedDensity w H ≤ ∑ᶠ e ∈ G.edgeSet, w e := by
-  sorry
+  have h1 : 0 ≤ edgeWeight w H := finsum_nonneg fun e => finsum_nonneg fun he =>
+    hw e (H.edgeSet_subset he)
+  have h2 := edgeWeight_le_total hw H
+  rcases Nat.eq_zero_or_pos H.verts.ncard with h | h
+  · rw [weightedDensity, h, Nat.cast_zero, div_zero]
+    exact h1.trans h2
+  · exact (div_le_self h1 (by exact_mod_cast h)).trans h2
 
 /-- **Section 5** (`sec5:algorithm`). The algorithm for integer weights, whose search starts with `u
 = W`, returns a maximum density subgraph, unless all the weights are `0`. -/
@@ -115,28 +198,80 @@ theorem weighted_algorithm_isMaximum [Finite V] (hw : ∀ e ∈ G.edgeSet, ∃ z
     (h : Search (guessNetwork G w (fun _ => 0) (fun _ => 1) (∑ᶠ e ∈ G.edgeSet, w e))
       (1 / (Nat.card V * (Nat.card V - 1))) i 0 (∑ᶠ e ∈ G.edgeSet, w e) ∅ V₁) :
     IsMaximum (weightedDensity w) (induced G V₁) := by
-  sorry
+  have hw₀ : ∀ e ∈ G.edgeSet, 0 ≤ w e := fun e he => by
+    obtain ⟨z, hz⟩ := hw e he
+    rw [hz]
+    exact Nat.cast_nonneg z
+  have hG : G.edgeSet.Nonempty := nonempty_of_finsum_mem_ne_zero hW.ne'
+  have hn := two_le_card_of_edge hG
+  have hne : Nonempty V := (Nat.card_pos_iff.1 (by omega)).1
+  have hW₁ : 1 ≤ ∑ᶠ e ∈ G.edgeSet, w e := by
+    obtain ⟨z, hz⟩ := exists_nat_finsum_mem hw
+    rw [hz] at hW ⊢
+    exact_mod_cast hW
+  have hD : 1 / ((Nat.card V : ℝ) * (Nat.card V - 1)) ≤
+      maximum (weightedDensity (G := G) w) := by
+    refine (one_div_mul_pred_le _).trans ?_
+    refine le_trans ?_ (le_maximum (H := (⊤ : G.Subgraph)) _ Set.univ_nonempty)
+    rw [weightedDensity_top]
+    exact div_le_div_of_nonneg_right hW₁ (Nat.cast_nonneg _)
+  have hu : maximum (weightedDensity (G := G) w) ≤ ∑ᶠ e ∈ G.edgeSet, w e :=
+    maximum_le fun H _ => weightedDensity_le hw₀ H
+  have hδ := one_div_mul_pred_pos hn
+  have stop := fun (H : G.Subgraph) (hH : H.verts.Nonempty) => weighted_theorem2 hw hH
+  rw [weightedDensity_eq_generalDensity] at hD hu stop ⊢
+  exact isMaximum_of_search hw₀ (fun _ => one_pos) h (hδ.le.trans hD) hu
+    (.inr (by rwa [zero_add])) stop
 
 /-- **Section 5** (`sec5:product`). The sum `W` of the integer weights is at most the product of the
 denominators `q` and of the numbers `1 + p`, for the numerators `p`. -/
 theorem scaled_sum_le [Finite V] (p q : Sym2 V → ℕ) (hq : ∀ e ∈ G.edgeSet, 0 < q e) :
     ∑ᶠ e ∈ G.edgeSet, (∏ᶠ f ∈ G.edgeSet, (q f : ℝ)) * (p e / q e) ≤
       ∏ᶠ e ∈ G.edgeSet, ((q e : ℝ) * (1 + p e)) := by
-  sorry
+  have hs := G.edgeSet.toFinite
+  rw [finsum_mem_eq_finite_toFinset_sum _ hs, finprod_mem_eq_finite_toFinset_prod _ hs,
+    finprod_mem_eq_finite_toFinset_prod _ hs, ← Finset.mul_sum, Finset.prod_mul_distrib]
+  refine mul_le_mul_of_nonneg_left ?_ (Finset.prod_nonneg fun _ _ => Nat.cast_nonneg _)
+  calc ∑ e ∈ hs.toFinset, (p e : ℝ) / q e ≤ ∑ e ∈ hs.toFinset, (p e : ℝ) := by
+        refine Finset.sum_le_sum fun e he => div_le_self (Nat.cast_nonneg _) ?_
+        exact_mod_cast hq e (hs.mem_toFinset.1 he)
+    _ ≤ ∑ e ∈ hs.toFinset, (p e : ℝ) + 1 := le_add_of_nonneg_right zero_le_one
+    _ ≤ ∏ e ∈ hs.toFinset, (1 + (p e : ℝ)) :=
+        sum_add_one_le_prod_one_add _ fun _ _ => Nat.cast_nonneg _
 
 /-- **Section 5** (`sec5:product.printed`). The printed bound, the product of the denominators and
 of the numerators other than `0`, is less than `W` for three edges of weight `1`. -/
 theorem printed_bound_false : ∃ (G : SimpleGraph (Fin 3)) (p q : Sym2 (Fin 3) → ℕ),
     (∀ e ∈ G.edgeSet, 0 < q e ∧ 0 < p e) ∧ ∏ᶠ e ∈ G.edgeSet, ((q e : ℝ) * p e) <
       ∑ᶠ e ∈ G.edgeSet, (∏ᶠ f ∈ G.edgeSet, (q f : ℝ)) * (p e / q e) := by
-  sorry
+  refine ⟨⊤, fun _ => 1, fun _ => 1, fun _ _ => ⟨one_pos, one_pos⟩, ?_⟩
+  have h3 : (⊤ : SimpleGraph (Fin 3)).edgeSet.ncard = 3 := by
+    rw [← SimpleGraph.coe_edgeFinset, Set.ncard_coe_finset,
+      SimpleGraph.card_edgeFinset_top_eq_card_choose_two, Fintype.card_fin, Nat.choose_two_right]
+  simp only [Nat.cast_one, mul_one, div_one, finprod_mem_one, finsum_mem_const, h3]
+  norm_num
 
 /-- **Section 5** (`sec5:length`). `W ≤ 2^l`, for a length `l` of the input that is at least the
 total length of the numerators and the denominators in base `2`. -/
 theorem scaled_sum_le_two_pow [Finite V] (p q : Sym2 V → ℕ) (hq : ∀ e ∈ G.edgeSet, 0 < q e) {l : ℕ}
     (hl : ∑ᶠ e ∈ G.edgeSet, (Nat.size (p e) + Nat.size (q e)) ≤ l) :
     ∑ᶠ e ∈ G.edgeSet, (∏ᶠ f ∈ G.edgeSet, (q f : ℝ)) * (p e / q e) ≤ 2 ^ l := by
-  sorry
+  have hs := G.edgeSet.toFinite
+  refine (scaled_sum_le p q hq).trans ?_
+  rw [finsum_mem_eq_finite_toFinset_sum _ hs] at hl
+  rw [finprod_mem_eq_finite_toFinset_prod _ hs]
+  calc ∏ e ∈ hs.toFinset, ((q e : ℝ) * (1 + p e)) ≤
+        ∏ e ∈ hs.toFinset, (2 : ℝ) ^ (Nat.size (p e) + Nat.size (q e)) := by
+        refine Finset.prod_le_prod₀ (fun e _ => by positivity) fun e _ => ?_
+        have h1 : (q e : ℝ) ≤ 2 ^ Nat.size (q e) := by exact_mod_cast (Nat.lt_size_self (q e)).le
+        have h2 : 1 + (p e : ℝ) ≤ 2 ^ Nat.size (p e) := by
+          rw [add_comm]
+          exact_mod_cast Nat.succ_le_of_lt (Nat.lt_size_self (p e))
+        rw [pow_add, mul_comm]
+        exact mul_le_mul h2 h1 (Nat.cast_nonneg _) (by positivity)
+    _ = 2 ^ ∑ e ∈ hs.toFinset, (Nat.size (p e) + Nat.size (q e)) := by
+        rw [Finset.prod_pow_eq_pow_sum]
+    _ ≤ 2 ^ l := pow_le_pow_right₀ one_le_two hl
 
 /-- **Section 5** (`sec5:iterations`). "The number of iterations of the algorithm is `O(log (n (n -
 1) 2^l)) = O(l)`", when `l ≥ n`. -/
@@ -144,7 +279,18 @@ theorem weighted_iterations [Finite V] {W : ℝ} {l : ℕ} (hW : W ≤ 2 ^ l) (h
     (hn : 2 ≤ Nat.card V) {𝒩 : ℝ → Network (Node V)}
     (h : Search 𝒩 (1 / (Nat.card V * (Nat.card V - 1))) i 0 W ∅ V₁) :
     i ≤ Nat.log 2 (Nat.card V * (Nat.card V - 1) * 2 ^ l) + 1 ∧ i ≤ 4 * l := by
-  sorry
+  have hδ := one_div_mul_pred_pos hn
+  have key : i ≤ Nat.log 2 (Nat.card V * (Nat.card V - 1) * 2 ^ l) + 1 := by
+    rcases lt_or_ge (W - 0) (1 / ((Nat.card V : ℝ) * (Nat.card V - 1))) with hlt | hge
+    · rw [(h.eq_of_lt hlt).1]
+      exact Nat.zero_le _
+    · rw [Search.iterations h hδ hge]
+      refine Nat.add_le_add_right (Nat.log_mono_right (Nat.floor_le_of_le ?_)) 1
+      have hn' : (2 : ℝ) ≤ Nat.card V := by exact_mod_cast hn
+      rw [sub_zero, div_div_eq_mul_div, div_one, Nat.cast_mul, Nat.cast_mul,
+        Nat.cast_sub (by omega), Nat.cast_one, Nat.cast_pow, Nat.cast_ofNat, mul_comm]
+      exact mul_le_mul_of_nonneg_left hW (mul_nonneg (by linarith) (by linarith))
+  exact ⟨key, key.trans (log_add_one_le_four_mul hn hl)⟩
 
 /-! ### Real weights -/
 
@@ -157,7 +303,17 @@ theorem maximum_eq_of_interval [Finite V] [Nonempty V] (hw : ∀ e ∈ G.edgeSet
     (hy : maximum (generalDensity (G := G) w a b) < y)
     (h : ∀ g ∈ Set.Ioo x y, ∃ S, Maximal (guessNetwork G w a b M g).IsMinimumCut S ∧
       innerNodes S = V₁) : maximum (generalDensity (G := G) w a b) = x := by
-  sorry
+  refine le_antisymm ?_ hx
+  by_contra hlt
+  rw [not_le] at hlt
+  obtain ⟨S, hS, hV⟩ := h ((x + maximum (generalDensity (G := G) w a b)) / 2)
+    ⟨by linarith, by linarith⟩
+  obtain ⟨S', hS', hV'⟩ := h ((maximum (generalDensity (G := G) w a b) + y) / 2)
+    ⟨by linarith, by linarith⟩
+  have h1 := (innerNodes_nonempty_iff_of_maximal hw hb hS).2 (by linarith)
+  rw [hV, ← hV'] at h1
+  have h2 := (innerNodes_nonempty_iff_of_maximal hw hb hS').1 h1
+  linarith
 
 /-- **Section 5** (`sec5:final`). "The subgraph is produced even if the maximal density is equal to
 `x`": a minimum cut with a maximal `S` for `g = D` gives a maximum density subgraph. -/
@@ -165,6 +321,9 @@ theorem isMaximum_of_maximal [Finite V] [Nonempty V] (hw : ∀ e ∈ G.edgeSet, 
     {a b : V → ℝ} (hb : ∀ i, 0 < b i) {M : ℝ}
     (hS : Maximal (guessNetwork G w a b M (maximum (generalDensity (G := G) w a b))).IsMinimumCut
       S) : IsMaximum (generalDensity w a b) (induced G (innerNodes S)) := by
-  sorry
+  have hV := (innerNodes_nonempty_iff_of_maximal hw hb hS).2 le_rfl
+  have h1 := le_generalDensity_of_isMinimumCut hb hS.prop hV
+  have hV' : (induced G (innerNodes S)).verts.Nonempty := hV
+  exact (isMaximum_iff_eq_maximum _ hV').2 ((le_maximum _ hV').antisymm h1)
 
 end Goldberg1984
