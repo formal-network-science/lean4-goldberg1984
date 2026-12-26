@@ -104,8 +104,4 @@ structure DynamicTrees where
   cut_spec : ∀ {k s F φ}, Rep k s F φ → s.nat "b.x.v" < k → F.parent (s.nat "b.x.v") ≠ none →
     Amortized cut s φ (C * (Nat.log 2 k + 1)) fun s' φ' => Rep k s' (F.cut (s.nat "b.x.v")) φ'
 
-/-- Dynamic trees exist, with `O(log k)` amortized time for each operation. -/
-theorem nonempty_dynamicTrees : Nonempty DynamicTrees := by
-  sorry
-
 end External.SleatorTarjan1983

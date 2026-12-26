@@ -58,7 +58,31 @@ The program differs from the text of the source in these points:
 [`DynamicTrees.lean`](DynamicTrees.lean) says what the operations do and what they cost, as the
 structure `DynamicTrees`: the programs of the operations, the relation between the memory and the forest
 that it holds, and the amortized times. `exists_blockingFlow_program` holds for every such structure,
-and `nonempty_dynamicTrees` says that there is one.
+and `nonempty_dynamicTrees` in [`Construction.lean`](Construction.lean) says that there is one.
+
+The source partitions each tree into solid paths, and keeps the paths as biased binary trees. The trees
+here are those of a later article of the same authors, "Self-adjusting binary search trees", Journal of the
+ACM 32 (1985) 652-686, <https://doi.org/10.1145/3828.3835>, Section 6: the solid paths are kept as splay
+trees, and the amortized time comes from the access lemma (Lemma 1) for the virtual trees that the splay
+trees form together.
+
+| Step | Lean |
+| --- | --- |
+| a forest as a virtual tree, with one binary tree for each solid path | `Represents`, `Rep` |
+| rotations keep the symmetric order | `rotProg`, `Splay/Rotate.lean` |
+| the access lemma | `Splay/Access.lean` |
+| `expose(v)`: one solid path from `v` to the root | `exposeProg`, `LinkCut/Expose.lean` |
+| the operations `root`, `cost`, `mincost`, `update`, `link`, `cut` | `LinkCut/Operations.lean`, `LinkCut/Changes.lean` |
+
+The trees differ from those of the second article in these points:
+
+- The rank of a node is the binary logarithm of its size rounded down, because the potentials of the
+  machine are natural numbers. A step of two rotations then increases the potential by at most three times
+  the increase of the rank, less one.
+- The symmetric order of a binary tree goes from the top of its path to the bottom.
+- The first two passes of a splaying in the virtual tree are one loop.
+- Each node also stores the first node of its binary tree, which gives `root` without a walk, and the
+  first node of least cost.
 
 | Module | Contents |
 | --- | --- |
@@ -71,5 +95,17 @@ and `nonempty_dynamicTrees` says that there is one.
 | [`Flow/Retreat.lean`](Flow/Retreat.lean) | Step 3 |
 | [`Flow/Augment.lean`](Flow/Augment.lean) | Steps 4 and 5 |
 | [`Flow/Search.lean`](Flow/Search.lean) | the preparation, the loop, and the flow at the end |
+| [`Splay/Tree.lean`](Splay/Tree.lean) | virtual trees, the sizes of their nodes and their symmetric orders |
+| [`Splay/Rotate.lean`](Splay/Rotate.lean) | rotations |
+| [`Splay/Access.lean`](Splay/Access.lean) | the potential and the access lemma |
+| [`Splay/Memory.lean`](Splay/Memory.lean) | the virtual trees in the memory |
+| [`Splay/Programs.lean`](Splay/Programs.lean) | the programs for a rotation and for splaying |
+| [`LinkCut/Paths.lean`](LinkCut/Paths.lean) | the solid paths of a virtual tree |
+| [`LinkCut/Expose.lean`](LinkCut/Expose.lean) | the program `expose` and its amortized time |
+| [`LinkCut/Forest.lean`](LinkCut/Forest.lean) | the paths of a forest, and its changes |
+| [`LinkCut/Operations.lean`](LinkCut/Operations.lean) | `root`, `cost`, `mincost` and `update` |
+| [`LinkCut/Changes.lean`](LinkCut/Changes.lean) | the initial forest, `link` and `cut` |
+| [`DynamicTrees.lean`](DynamicTrees.lean) | the operations and their times |
+| [`Construction.lean`](Construction.lean) | dynamic trees exist |
 | [`BlockingFlow.lean`](BlockingFlow.lean) | the theorem on blocking flows |
 | [`MinimumCut.lean`](MinimumCut.lean) | the theorem on minimum cuts |

@@ -2,6 +2,7 @@ module
 
 public import Goldberg1984.External.Dinitz1970.MinimumCut
 public import Goldberg1984.External.SleatorTarjan1983.BlockingFlow
+public import Goldberg1984.External.SleatorTarjan1983.Construction
 
 /-! # The algorithm of Sleator and Tarjan
 
