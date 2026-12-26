@@ -18,6 +18,24 @@ open Goldberg1984
 vertices in `O(v³)` steps. -/
 theorem exists_minimumCut_program : ∃ (Q : Program) (C : ℕ), Q.IsAdditive ∧
     FindsMaximalMinimumCut Q (fun v _ => C * v ^ 3) (fun v _ => C * v ^ 3) := by
-  sorry
+  obtain ⟨B, C, hA, hB⟩ := exists_blockingFlow_program
+  obtain ⟨Q, C', hQ, hQ'⟩ := External.Dinitz1970.exists_minimumCut_program hB hA
+  -- there are at most `v²` arcs, one for each pair of nodes
+  have key : ∀ v e : ℕ, e ≤ v * v →
+      C' * (v * (C * (v ^ 2 + 2 * e) + v + e)) ≤ C' * (3 * C + 2) * v ^ 3 := by
+    intro v e he
+    have h1 : v ≤ v * v := Nat.le_mul_self v
+    have h2 : C * (v ^ 2 + 2 * e) + v + e ≤ (3 * C + 2) * (v * v) := by
+      have := Nat.mul_le_mul_left C (show v ^ 2 + 2 * e ≤ 3 * (v * v) by rw [sq]; omega)
+      calc C * (v ^ 2 + 2 * e) + v + e ≤ C * (3 * (v * v)) + v * v + v * v := by omega
+        _ = (3 * C + 2) * (v * v) := by ring
+    calc C' * (v * (C * (v ^ 2 + 2 * e) + v + e)) ≤ C' * (v * ((3 * C + 2) * (v * v))) := by
+          gcongr
+      _ = C' * (3 * C + 2) * v ^ 3 := by ring
+  refine ⟨Q, C' * (3 * C + 2), hQ, fun v 𝒩 h𝒩 s hs => ?_⟩
+  obtain ⟨t, q, s', hr, ht, hq, hS⟩ := hQ' v 𝒩 h𝒩 s hs
+  have harcs : 𝒩.arcs.ncard ≤ v * v := by
+    simpa using Set.ncard_le_card 𝒩.arcs
+  exact ⟨t, q, s', hr, ht.trans (key v _ harcs), hq.trans (key v _ harcs), hS⟩
 
 end External.Karzanov1974
