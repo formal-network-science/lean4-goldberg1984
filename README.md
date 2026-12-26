@@ -2,8 +2,8 @@
 
 [![Lean Action CI](https://github.com/formal-network-science/lean4-goldberg1984/actions/workflows/lean_action_ci.yml/badge.svg)](https://github.com/formal-network-science/lean4-goldberg1984/actions/workflows/lean_action_ci.yml)
 
-A Lean 4 formalization of A. V. Goldberg (1984), "Finding a Maximum Density Subgraph", Technical Report UCB/CSD 84/171,
-University of California, Berkeley, <https://www2.eecs.berkeley.edu/Pubs/TechRpts/1984/Archive/CSD-84-171.pdf>. It
+A Lean 4 formalization of Andrew V. Goldberg (1984), "Finding a Maximum Density Subgraph", Technical Report UCB/CSD
+84/171, University of California, Berkeley, <https://www2.eecs.berkeley.edu/Pubs/TechRpts/1984/Archive/CSD-84-171.pdf>. It
 belongs to the hub [lean4-netsci-dense-subgraphs](https://github.com/formal-network-science/lean4-netsci-dense-subgraphs)
 (Dense subgraphs), in the collection rooted at [lean4-netsci](https://github.com/formal-network-science/lean4-netsci).
 
