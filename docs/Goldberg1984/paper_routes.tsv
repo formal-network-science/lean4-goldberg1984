@@ -1,0 +1,89 @@
+# label	environment	proved	cited statements
+# Goldberg 1984 has no TeX source: the labels are the formalization's, one per claim, named after the
+# number of a theorem, or after the section and the content of a claim without one. The page numbers are
+# those printed in the report. A claim that the paper states without an argument, or takes from another
+# work, has proved = 0. The results of other works have rows of their own, marked "cited".
+#
+# 1. Introduction (p. 1)
+sec1:average-degree	claim	0
+sec1:equivalent	claim	1	sec1:average-degree
+sec1:directed.density	claim	0
+sec1:directed	claim	0
+cited:max-flow-min-cut	cited	0
+# 2. Network construction (pp. 2-4)
+sec2:degree	claim	0
+sec2:nonnegative	claim	1	sec2:degree
+sec2:empty	claim	0
+sec2:capacity	equation	1
+sec2:twice	claim	0
+sec2:density	equation	1	sec2:capacity,sec2:twice
+thm:1.cut	claim	0
+thm:1.first	claim	1	sec2:empty,sec2:density
+thm:1	theorem	1	sec2:empty,sec2:density,thm:1.first,thm:1.cut
+# 3. The algorithm (pp. 4-5)
+sec3:values.density	claim	0
+sec3:values	claim	1	sec3:values.density
+sec3:interval	claim	1	sec3:values
+sec3:difference.eq	claim	0
+sec3:difference.ne	claim	0
+sec3:difference	claim	1	sec3:difference.eq,sec3:difference.ne
+thm:2	theorem	1	sec3:difference,sec3:values.density
+sec3:invariant	claim	0
+sec3:end	claim	0
+sec3:terminates	claim	0
+sec3:algorithm	claim	1	sec3:end,sec3:invariant,thm:2
+sec3:no-edges	claim	0
+# 4. The running time (pp. 5-6)
+thm:3.iterations.exact	claim	0
+thm:3.iterations	claim	0
+thm:3.log	claim	1	thm:3.iterations
+thm:3.vertices	claim	0
+thm:3.edges	claim	0
+thm:3.dominating	claim	0
+thm:3	theorem	1	thm:3.log,thm:3.dominating,sec3:algorithm
+thm:3.printed	theorem	1	thm:3
+cited:karzanov	cited	0
+sec4:karzanov	claim	1	thm:3,cited:karzanov
+cited:sleator-tarjan	cited	0
+sec4:sleator-tarjan	claim	1	thm:3,cited:sleator-tarjan
+sec4:sparse	claim	0
+sec4:sparse.linear	claim	0
+# 5. Generalization to weighted graphs (pp. 6-8)
+sec5:multigraph	claim	0
+sec5:scaling	claim	0
+sec5:integer	claim	0
+sec5:nonnegative	claim	0
+sec5:negative	claim	0
+sec5:capacity-m	claim	0
+sec5:capacity	claim	0
+sec5:theorem1	claim	0
+sec5:stop	claim	0
+sec5:sum	claim	0
+sec5:algorithm	claim	1	sec5:stop,sec5:sum
+sec5:product	claim	0
+sec5:product.printed	claim	0
+sec5:length	claim	1	sec5:product
+sec5:iterations	claim	0
+sec5:rational	claim	1	sec5:scaling,sec5:integer,sec5:algorithm,sec5:length,sec5:iterations
+sec5:rational.karzanov	claim	1	sec5:rational,cited:karzanov
+sec5:remark	claim	0
+sec5:remark.weighted	claim	0
+sec5:plausible	claim	1	sec5:remark.weighted
+sec5:final	claim	1	sec5:remark.weighted
+cited:megiddo	cited	0
+sec5:real	claim	1	cited:megiddo,sec5:plausible,sec5:final
+sec5:real.karzanov	claim	1	sec5:real,cited:karzanov
+# 6. Generalization to node weighted graphs (pp. 8-9)
+sec6:nonnegative	claim	0
+sec6:capacity	equation	1
+sec6:theorem1	claim	0
+sec6:theorem2	claim	0
+sec6:algorithm	claim	0
+sec6:rational	claim	0
+sec6:real	claim	0
+sec6:ratio.capacity	claim	0
+sec6:ratio.theorem1	claim	0
+sec6:ratio.theorem2	claim	0
+sec6:ratio.algorithm	claim	0
+sec6:ratio.rational	claim	0
+sec6:ratio.real	claim	0
