@@ -117,6 +117,39 @@ theorem general_theorem1 [Finite V] [Nonempty V] (hw : ∀ e ∈ G.edgeSet, 0 �
       (le_maximum (H := induced G (innerNodes S)) _ hV),
     fun hV => maximum_le fun _ hH => generalDensity_le_of_isMinimumCut hw hb hS hV hH⟩
 
+/-- When `d_i + 2 a_i ≤ 2 g b_i` at every node, every subgraph has a density of at most `g`: the sum
+over the vertices of a subgraph is at least twice its weight. -/
+theorem generalDensity_le_of_weightedDegree_le [Finite V] (hw : ∀ e ∈ G.edgeSet, 0 ≤ w e)
+    (hb : ∀ i, 0 < b i) (h : ∀ i, weightedDegree G w i + 2 * a i ≤ 2 * g * b i)
+    (hH : H.verts.Nonempty) : generalDensity w a b H ≤ g := by
+  refine (generalDensity_le_induced hw hb H).trans ?_
+  rw [generalDensity, div_le_iff₀ (nodeWeight_pos (H := induced G H.verts) hb hH)]
+  have h1 := two_mul_edgeWeight_induced (G := G) w H.verts
+  have h2 : 0 ≤ ∑ᶠ p ∈ {p : V × V | p.1 ∈ H.verts ∧ p.2 ∉ H.verts ∧ G.Adj p.1 p.2},
+      w s(p.1, p.2) :=
+    finsum_nonneg fun p => finsum_nonneg fun hp => hw _ hp.2.2
+  have h3 : ∑ᶠ i ∈ H.verts, weightedDegree G w i + 2 * nodeWeight a (induced G H.verts) ≤
+      2 * g * nodeWeight b (induced G H.verts) := by
+    classical
+    have := Fintype.ofFinite V
+    simp only [nodeWeight, finsum_mem_eq_sum_ite, Finset.mul_sum, ← Finset.sum_add_distrib]
+    refine Finset.sum_le_sum fun i _ => ?_
+    by_cases hi : i ∈ H.verts <;> simp [induced, hi, h i]
+  linarith
+
+/-- When no subgraph has a density greater than `g`, the cut with `V₁ = ∅` is a minimum cut. -/
+theorem isMinimumCut_source [Finite V] (hb : ∀ i, 0 < b i)
+    (h : ∀ H : G.Subgraph, H.verts.Nonempty → generalDensity w a b H ≤ g) :
+    (guessNetwork G w a b M g).IsMinimumCut {.source} := by
+  refine ⟨isCut_source, fun S hS => ?_⟩
+  rw [cutCapacity_guessNetwork_of_empty isCut_source innerNodes_source]
+  rcases (innerNodes S).eq_empty_or_nonempty with hV | hV
+  · rw [cutCapacity_guessNetwork_of_empty hS hV]
+  · rw [cutCapacity_guessNetwork_eq hb hS hV]
+    have h1 : 0 < nodeWeight b (induced G (innerNodes S)) := nodeWeight_pos hb hV
+    have h2 := h (induced G (innerNodes S)) hV
+    exact le_add_of_nonneg_right (mul_nonneg (by linarith) (by linarith))
+
 /-! ### The end of the search -/
 
 /-- The loop is not executed when the first interval is shorter than `δ`. -/

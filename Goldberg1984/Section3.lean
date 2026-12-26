@@ -116,6 +116,26 @@ theorem algorithm_invariant [Finite V] [Nonempty V] {l u : ℝ}
   have key := invariant (fun _ _ => zero_le_one) (fun _ => one_pos) hD.1 hD.2 h
   exact key
 
+/-- **Section 2** (`sec2:guess`). "Our guess `g` will always be nonnegative": the algorithm keeps
+`0 ≤ l`, its next guess `(u + l) / 2` is nonnegative, and the network of that guess has nonnegative
+capacities. -/
+theorem algorithm_guess_nonneg [Finite V] {l u : ℝ}
+    (h : Relation.ReflTransGen (Step (network G) (1 / (Nat.card V * (Nat.card V - 1))))
+      (0, G.edgeSet.ncard, ∅) (l, u, V₁)) :
+    0 ≤ l ∧ 0 ≤ (u + l) / 2 ∧ (network G ((u + l) / 2)).IsProper := by
+  have key (x : ℝ × ℝ × Set V)
+      (hx : Relation.ReflTransGen (Step (network G) (1 / (Nat.card V * (Nat.card V - 1))))
+        (0, G.edgeSet.ncard, ∅) x) : 0 ≤ x.1 ∧ 0 ≤ x.2.1 := by
+    induction hx with
+    | refl => exact ⟨le_rfl, Nat.cast_nonneg _⟩
+    | tail _ hstep ih =>
+      cases hstep with
+      | lower _ _ _ => exact ⟨ih.1, div_nonneg (add_nonneg ih.2 ih.1) two_pos.le⟩
+      | raise _ _ _ => exact ⟨div_nonneg (add_nonneg ih.2 ih.1) two_pos.le, ih.2⟩
+  obtain ⟨hl, hu⟩ := key _ h
+  have hg : 0 ≤ (u + l) / 2 := div_nonneg (add_nonneg hu hl) two_pos.le
+  exact ⟨hl, hg, network_isProper G hg⟩
+
 /-- **Section 3** (`sec3:end`). "When the algorithm terminates, we know that there is no subgraph
 with density `l + 1 / (n (n - 1))` or greater." -/
 theorem algorithm_end [Finite V] [Nonempty V] {l u : ℝ}

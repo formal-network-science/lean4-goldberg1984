@@ -1,7 +1,9 @@
 module
 
 public import Goldberg1984.Section3
+public import Mathlib.Basic.Finite.Sigma
 public import Mathlib.Combinatorics.Graph.Basic
+public import Mathlib.Combinatorics.Graph.Delete
 public import Mathlib.Combinatorics.Graph.Subgraph
 public import Mathlib.Combinatorics.SimpleGraph.Finite
 public import Mathlib.Tactic.FinCases
@@ -22,7 +24,8 @@ variable {V : Type*} {G : SimpleGraph V} {w : Sym2 V → ℝ} {W g δ : ℝ} {S 
 /-! ### Multigraphs -/
 
 /-- The pairs of vertices of a multigraph that are joined by an edge. -/
-def underlying {β : Type*} (K : Graph V β) : SimpleGraph V := .fromRel fun i j => ∃ e, K.IsLink e i j
+def underlying {β : Type*} (K : Graph V β) : SimpleGraph V :=
+  .fromRel fun i j => ∃ e, K.IsLink e i j
 
 /-- The number of parallel edges between two vertices. -/
 noncomputable def multiplicity {β : Type*} (K : Graph V β) (e : Sym2 V) : ℝ :=
@@ -31,7 +34,7 @@ noncomputable def multiplicity {β : Type*} (K : Graph V β) (e : Sym2 V) : ℝ 
 /-- **Section 5** (`sec5:multigraph`). "Multigraphs in the context of the problem are equivalent to
 integer weighted graphs": a subgraph `H` of a multigraph without loops is at most as dense as the
 subgraph that its vertices induce in the weighted graph, and as dense if it has all the edges
-between its vertices. -/
+between its vertices. Loops are excluded because the weighted graph has none. -/
 theorem multigraph_density [Finite V] {β : Type*} [Finite β] {K H : Graph V β}
     (hK : ∀ e i, ¬ K.IsLink e i i) (hH : H ≤ K) :
     (E(H).ncard : ℝ) / V(H).ncard ≤ weightedDensity (multiplicity K) (induced (underlying K) V(H)) ∧
@@ -75,6 +78,67 @@ theorem multigraph_density [Finite V] {β : Type*} [Finite β] {K H : Graph V β
     rw [weightedDensity, hsum, hsub.antisymm hsub']
     rfl
 
+/-- **Section 5** (`sec5:multigraph.maximum`). A solution for the weighted graph gives a solution
+for the multigraph: if the vertices `V₁` of a multigraph `K` induce a maximum density subgraph of
+the weighted graph, then the subgraph of `K` with the vertices `V₁` and all the edges between them
+has the maximum density among the subgraphs of `K`. Loops are excluded. The condition `V₁ ⊆ V(K)` is
+there because the weighted graph has all elements of `V` as vertices. -/
+theorem multigraph_isMaximum [Finite V] {β : Type*} [Finite β] {K : Graph V β}
+    (hK : ∀ e i, ¬ K.IsLink e i i) (hV : V₁ ⊆ V(K))
+    (h : IsMaximum (weightedDensity (multiplicity K)) (induced (underlying K) V₁)) {H : Graph V β}
+    (hH : H ≤ K) (hne : V(H).Nonempty) :
+    (E(H).ncard : ℝ) / V(H).ncard ≤ (E(K.induce V₁).ncard : ℝ) / V₁.ncard := by
+  have h₁ := (multigraph_density hK (induce_le hV)).2 fun e i j hi hj hij =>
+    (show (K.induce V₁).IsLink e i j from ⟨hij, hi, hj⟩).edge_mem
+  exact ((multigraph_density hK hH).1.trans (h.2 _ hne)).trans h₁.ge
+
+/-- **Section 5** (`sec5:multigraph.converse`). Every graph `G` with positive integers as weights
+comes from a finite multigraph without loops: `G` joins the pairs of vertices that the multigraph
+joins, and the weight of an edge is the number of parallel edges. -/
+theorem exists_multigraph [Finite V] (G : SimpleGraph V) (w : Sym2 V → ℕ)
+    (hw : ∀ e ∈ G.edgeSet, 0 < w e) : ∃ (k : ℕ) (K : Graph V (Fin k)), V(K) = Set.univ ∧
+      (∀ e i, ¬ K.IsLink e i i) ∧ underlying K = G ∧ ∀ e ∈ G.edgeSet, multiplicity K e = w e := by
+  obtain ⟨k, ⟨φ⟩⟩ := Finite.exists_equiv_fin (Σ e : G.edgeSet, Fin (w e))
+  let K : Graph V (Fin k) :=
+    { vertexSet := Set.univ
+      IsLink := fun f i j => ((φ.symm f).1 : Sym2 V) = s(i, j)
+      isLink_symm := fun f _ => ⟨fun i j h => h.trans Sym2.eq_swap⟩
+      eq_or_eq_of_isLink_of_isLink := fun f x y x' y' h h' => by
+        rcases Sym2.eq_iff.1 (h.symm.trans h') with ⟨h, -⟩ | ⟨h, -⟩
+        · exact .inl h
+        · exact .inr h
+      left_mem_of_isLink := fun _ _ _ _ => Set.mem_univ _ }
+  have hlink (f : Fin k) (i j : V) : K.IsLink f i j ↔ ((φ.symm f).1 : Sym2 V) = s(i, j) := .rfl
+  have hadj {f : Fin k} {i j : V} (h : K.IsLink f i j) : G.Adj i j := by
+    have h1 := (φ.symm f).1.2
+    rwa [(hlink f i j).1 h] at h1
+  refine ⟨k, K, rfl, fun f i h => G.irrefl (hadj h), ?_, fun e he => ?_⟩
+  · ext i j
+    rw [underlying, SimpleGraph.fromRel_adj]
+    constructor
+    · rintro ⟨-, ⟨f, h⟩ | ⟨f, h⟩⟩
+      · exact hadj h
+      · exact (hadj h).symm
+    · intro h
+      exact ⟨h.ne, .inl ⟨φ ⟨⟨s(i, j), h⟩, ⟨0, hw _ h⟩⟩, by rw [hlink, Equiv.symm_apply_apply]⟩⟩
+  · have h1 : {f | ∃ i j, e = s(i, j) ∧ K.IsLink f i j} =
+        Set.range fun x : Fin (w e) => φ ⟨⟨e, he⟩, x⟩ := by
+      ext f
+      constructor
+      · rintro ⟨i, j, rfl, h⟩
+        rw [hlink] at h
+        obtain ⟨⟨⟨e', he'⟩, x⟩, rfl⟩ := φ.surjective f
+        rw [Equiv.symm_apply_apply] at h
+        obtain rfl : e' = s(i, j) := h
+        exact ⟨x, rfl⟩
+      · rintro ⟨x, rfl⟩
+        induction e using Sym2.ind with
+        | _ i j => exact ⟨i, j, rfl, by rw [hlink, Equiv.symm_apply_apply]⟩
+    have h2 : Function.Injective fun x : Fin (w e) => φ ⟨⟨e, he⟩, x⟩ := fun x y hxy => by
+      simpa using φ.injective hxy
+    rw [multiplicity, h1, ← Set.image_univ, Set.ncard_image_of_injective _ h2, Set.ncard_univ,
+      Nat.card_fin]
+
 /-! ### Rational weights -/
 
 /-- **Section 5** (`sec5:scaling`). The problem with the weights multiplied by a positive number is
@@ -116,25 +180,45 @@ theorem weighted_not_isProper {i j : V} (hij : G.Adj i j) (hw : w s(i, j) < 0) (
   simp only [guessNetwork, hij, ite_true] at h1
   exact hw.not_ge h1
 
+/-- The edge of the complete graph on two vertices. -/
+theorem edgeSet_top_two : (⊤ : SimpleGraph (Fin 2)).edgeSet = {s(0, 1)} := by
+  ext e
+  induction e using Sym2.ind with
+  | _ x y => fin_cases x <;> fin_cases y <;> simp
+
+/-- The two vertices of an edge of weight `c` have the degree `c`. -/
+theorem weightedDegree_top_two (c : ℝ) (i : Fin 2) :
+    weightedDegree (⊤ : SimpleGraph (Fin 2)) (fun _ => c) i = c := by
+  have h : (⊤ : SimpleGraph (Fin 2)).neighborSet i = {i + 1} := by
+    ext x
+    fin_cases i <;> fin_cases x <;> simp
+  rw [weightedDegree, h, finsum_mem_singleton]
+
 /-- **Section 5** (`sec5:capacity-m`). With the capacity `m` of Section 2 for the arcs from the
-source, a capacity can be negative: that of the arc to the sink of an end of an edge of weight `5`,
-for the guess `0`. -/
+source, a capacity can be negative. For one edge of weight `5`, the first guess `5 / 2` is `D`, so
+that the algorithm can find the cut `S = {s}`. Its next guess is then `5 / 4`, and the capacity of
+the arcs to the sink is `1 + 5 / 2 - 5 < 0`. -/
 theorem weighted_not_isProper_of_edges : ∃ (G : SimpleGraph (Fin 2)) (w : Sym2 (Fin 2) → ℝ),
     (∀ e, 0 ≤ w e) ∧
-      ¬ (guessNetwork G w (fun _ => 0) (fun _ => 1) G.edgeSet.ncard 0).IsProper := by
-  refine ⟨⊤, fun _ => 5, fun _ => by norm_num, fun h => ?_⟩
-  have h1 := h.capacity_nonneg (.vertex 0) .sink
-  have h2 : (⊤ : SimpleGraph (Fin 2)).edgeSet.ncard = 1 := by
-    rw [Set.ncard_eq_one]
-    refine ⟨s(0, 1), Set.ext fun e => ?_⟩
-    induction e using Sym2.ind with
-    | _ x y => fin_cases x <;> fin_cases y <;> simp
-  have h3 : (⊤ : SimpleGraph (Fin 2)).neighborSet 0 = {1} := by
-    ext x
-    fin_cases x <;> simp
-  simp only [guessNetwork] at h1
-  rw [h2, weightedDegree, h3, finsum_mem_singleton] at h1
-  norm_num at h1
+      Step (guessNetwork G w (fun _ => 0) (fun _ => 1) G.edgeSet.ncard)
+        (1 / (Nat.card (Fin 2) * (Nat.card (Fin 2) - 1))) (0, ∑ᶠ e ∈ G.edgeSet, w e, ∅)
+          (0, 5 / 2, ∅) ∧
+        ¬ (guessNetwork G w (fun _ => 0) (fun _ => 1) G.edgeSet.ncard (5 / 4)).IsProper := by
+  refine ⟨⊤, fun _ => 5, fun _ => by norm_num, ?_, fun h => ?_⟩
+  · rw [edgeSet_top_two, finsum_mem_singleton, Nat.card_fin]
+    have h1 : ((5 : ℝ) + 0) / 2 = 5 / 2 := by norm_num
+    have h2 := Step.lower (V₁ := (∅ : Set (Fin 2))) (l := 0) (u := 5)
+      (δ := 1 / (((2 : ℕ) : ℝ) * (((2 : ℕ) : ℝ) - 1)))
+      (𝒩 := guessNetwork (⊤ : SimpleGraph (Fin 2)) (fun _ => 5) (fun _ => 0) (fun _ => 1)
+        ({s(0, 1)} : Set (Sym2 (Fin 2))).ncard) (by norm_num)
+      (isMinimumCut_source (fun _ => one_pos) fun H hH =>
+        generalDensity_le_of_weightedDegree_le (fun _ _ => by norm_num) (fun _ => one_pos)
+          (fun i => by rw [weightedDegree_top_two]; norm_num) hH) rfl
+    rwa [h1] at h2
+  · have h1 := h.capacity_nonneg (.vertex 0) .sink
+    simp only [guessNetwork] at h1
+    rw [edgeSet_top_two, Set.ncard_singleton, weightedDegree_top_two] at h1
+    norm_num at h1
 
 /-- **Section 5** (`sec5:capacity`). The capacity of a cut in the network of a weighted graph. -/
 theorem weighted_cutCapacity [Finite V]
@@ -251,13 +335,13 @@ theorem printed_bound_false : ∃ (G : SimpleGraph (Fin 3)) (p q : Sym2 (Fin 3) 
   simp only [Nat.cast_one, mul_one, div_one, finprod_mem_one, finsum_mem_const, h3]
   norm_num
 
-/-- **Section 5** (`sec5:length`). `W ≤ 2^l`, for a length `l` of the input that is at least the
-total length of the numerators and the denominators in base `2`. -/
-theorem scaled_sum_le_two_pow [Finite V] (p q : Sym2 V → ℕ) (hq : ∀ e ∈ G.edgeSet, 0 < q e) {l : ℕ}
+/-- **Section 5** (`sec5:length.product`). "The product is less than or equal to `2^l`", for the
+product of the denominators `q` and of the numbers `1 + p`, and a length `l` of the input that is at
+least the total length of the numerators and the denominators in base `2`. -/
+theorem scaled_product_le_two_pow [Finite V] (p q : Sym2 V → ℕ) {l : ℕ}
     (hl : ∑ᶠ e ∈ G.edgeSet, (Nat.size (p e) + Nat.size (q e)) ≤ l) :
-    ∑ᶠ e ∈ G.edgeSet, (∏ᶠ f ∈ G.edgeSet, (q f : ℝ)) * (p e / q e) ≤ 2 ^ l := by
+    ∏ᶠ e ∈ G.edgeSet, ((q e : ℝ) * (1 + p e)) ≤ 2 ^ l := by
   have hs := G.edgeSet.toFinite
-  refine (scaled_sum_le p q hq).trans ?_
   rw [finsum_mem_eq_finite_toFinset_sum _ hs] at hl
   rw [finprod_mem_eq_finite_toFinset_prod _ hs]
   calc ∏ e ∈ hs.toFinset, ((q e : ℝ) * (1 + p e)) ≤
@@ -272,6 +356,13 @@ theorem scaled_sum_le_two_pow [Finite V] (p q : Sym2 V → ℕ) (hq : ∀ e ∈ 
     _ = 2 ^ ∑ e ∈ hs.toFinset, (Nat.size (p e) + Nat.size (q e)) := by
         rw [Finset.prod_pow_eq_pow_sum]
     _ ≤ 2 ^ l := pow_le_pow_right₀ one_le_two hl
+
+/-- **Section 5** (`sec5:length`). `W ≤ 2^l`, for a length `l` of the input that is at least the
+total length of the numerators and the denominators in base `2`. -/
+theorem scaled_sum_le_two_pow [Finite V] (p q : Sym2 V → ℕ) (hq : ∀ e ∈ G.edgeSet, 0 < q e) {l : ℕ}
+    (hl : ∑ᶠ e ∈ G.edgeSet, (Nat.size (p e) + Nat.size (q e)) ≤ l) :
+    ∑ᶠ e ∈ G.edgeSet, (∏ᶠ f ∈ G.edgeSet, (q f : ℝ)) * (p e / q e) ≤ 2 ^ l :=
+  (scaled_sum_le p q hq).trans (scaled_product_le_two_pow p q hl)
 
 /-- **Section 5** (`sec5:iterations`). "The number of iterations of the algorithm is `O(log (n (n -
 1) 2^l)) = O(l)`", when `l ≥ n`. -/

@@ -344,7 +344,8 @@ theorem innerNodes_eq_empty_iff (hS : (guessNetwork G w a b M g).IsCut S) :
   · rintro rfl
     exact innerNodes_source
 
-/-- For a minimum cut with a maximal `S`, `V₁ ≠ ∅` if and only if `g ≤ D`. -/
+/-- **Section 5** (`sec5:remark.weighted`). The remark to Theorem 1, for all the weights: for a
+minimum cut with a maximal `S`, `V₁ ≠ ∅` if and only if `g ≤ D`. -/
 theorem innerNodes_nonempty_iff_of_maximal [Finite V] [Nonempty V]
     (hw : ∀ e ∈ G.edgeSet, 0 ≤ w e) (hb : ∀ i, 0 < b i)
     (hS : Maximal (guessNetwork G w a b M g).IsMinimumCut S) :

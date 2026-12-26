@@ -9,14 +9,18 @@ sec1:average-degree	claim	0
 sec1:equivalent	claim	1	sec1:average-degree
 sec1:directed.density	claim	0
 sec1:directed	claim	0
+sec1:directed.simple	claim	0
 cited:max-flow-min-cut	cited	0
 # 2. Network construction (pp. 2-4)
 sec2:degree	claim	0
 sec2:nonnegative	claim	1	sec2:degree
+sec2:guess	claim	0
 sec2:empty	claim	0
-sec2:capacity	equation	1
+sec2:capacity.sum	equation	0
+sec2:capacity	equation	1	sec2:capacity.sum
 sec2:twice	claim	0
-sec2:density	equation	1	sec2:capacity,sec2:twice
+sec2:density.induced	claim	1	sec2:twice
+sec2:density	equation	1	sec2:capacity,sec2:density.induced
 thm:1.cut	claim	0
 thm:1.first	claim	1	sec2:empty,sec2:density
 thm:1	theorem	1	sec2:empty,sec2:density,thm:1.first,thm:1.cut
@@ -50,6 +54,8 @@ sec4:sparse	claim	0
 sec4:sparse.linear	claim	0
 # 5. Generalization to weighted graphs (pp. 6-8)
 sec5:multigraph	claim	0
+sec5:multigraph.maximum	claim	0
+sec5:multigraph.converse	claim	0
 sec5:scaling	claim	0
 sec5:integer	claim	0
 sec5:nonnegative	claim	0
@@ -62,12 +68,16 @@ sec5:sum	claim	0
 sec5:algorithm	claim	1	sec5:stop,sec5:sum
 sec5:product	claim	0
 sec5:product.printed	claim	0
-sec5:length	claim	1	sec5:product
+sec5:length.product	claim	0
+sec5:length	claim	1	sec5:product,sec5:length.product
 sec5:iterations	claim	0
 sec5:rational	claim	1	sec5:scaling,sec5:integer,sec5:algorithm,sec5:length,sec5:iterations
 sec5:rational.karzanov	claim	1	sec5:rational,cited:karzanov
 sec5:remark	claim	0
 sec5:remark.weighted	claim	0
+sec5:linear	claim	0
+sec5:critical	claim	1	sec5:linear
+sec5:branch	claim	0
 sec5:plausible	claim	1	sec5:remark.weighted
 sec5:final	claim	1	sec5:remark.weighted
 cited:megiddo	cited	0
@@ -75,15 +85,24 @@ sec5:real	claim	1	cited:megiddo,sec5:plausible,sec5:final
 sec5:real.karzanov	claim	1	sec5:real,cited:karzanov
 # 6. Generalization to node weighted graphs (pp. 8-9)
 sec6:nonnegative	claim	0
-sec6:capacity	equation	1
+sec6:capacity.sum	equation	0
+sec6:twice	claim	0
+sec6:density	claim	1	sec6:twice
+sec6:capacity	equation	1	sec6:capacity.sum,sec6:density
 sec6:theorem1	claim	0
 sec6:theorem2	claim	0
+sec6:start	claim	0
 sec6:algorithm	claim	0
 sec6:rational	claim	0
+sec6:rational.karzanov	claim	1	sec6:rational,cited:karzanov
 sec6:real	claim	0
+sec6:real.karzanov	claim	1	sec6:real,cited:karzanov
 sec6:ratio.capacity	claim	0
 sec6:ratio.theorem1	claim	0
 sec6:ratio.theorem2	claim	0
+sec6:ratio.precision	claim	0
 sec6:ratio.algorithm	claim	0
 sec6:ratio.rational	claim	0
+sec6:ratio.rational.karzanov	claim	1	sec6:ratio.rational,cited:karzanov
 sec6:ratio.real	claim	0
+sec6:ratio.real.karzanov	claim	1	sec6:ratio.real,cited:karzanov
